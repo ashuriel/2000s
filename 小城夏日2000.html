@@ -12,7 +12,12 @@ html,body{background:var(--ink);margin:0;width:100%;height:100%;overflow:hidden;
 body{display:grid;place-items:center}
 canvas{display:block;image-rendering:pixelated}
 #screen{position:relative;overflow:hidden;isolation:isolate}
-#world{width:100%;height:100%;cursor:grab}
+#world{width:100%;height:100%}
+#aim{display:none;pointer-events:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:5px;height:5px;border-radius:50%;background:#fff6db;box-shadow:0 0 0 1px #0e1719b0,0 1px 3px #0008}
+@media(pointer:fine){
+ #world{cursor:none}
+ #screen:not(.inMenu) #aim{display:block}
+}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 button:focus-visible{outline:2px solid #fff2aa;outline-offset:3px}
 [hidden]{display:none!important}
@@ -68,6 +73,8 @@ h1{font-size:21px;letter-spacing:.1em;margin:0}
 @media(max-height:490px){#stops{grid-template-columns:repeat(3,1fr)}#atlas{width:75%;margin:auto}}
 #stops{grid-template-columns:repeat(5,1fr);gap:6px}#stops button:last-child{grid-column:auto}
 #stops button{padding:5px;gap:4px;font-size:13px}
+#stops button:nth-child(n+11){justify-content:center}
+@media(min-width:571px){#stops button:nth-child(11){grid-column:span 2}#stops button:nth-child(12){grid-column:span 3}}
 #doorList{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;border-top:1px dashed #897956;padding-top:11px}
 #doorList button{font-size:14px;background:#324640;color:#e9ddbe;padding:7px 1px}
 #doorList button:hover,#doorList button.here{background:#913f2b}
@@ -193,6 +200,7 @@ h1{font-size:21px;letter-spacing:.1em;margin:0}
 <main id="screen">
 <canvas id="world" aria-label="小城夏日 2000，自由探索河川市"></canvas>
 <section id="hud">
+<span id="aim" aria-hidden="true"></span>
 <div id="top">
 <button id="loc" data-tip="打开日历  T" aria-label="打开日历" aria-haspopup="dialog">
 <span id="leaf"><span id="date">2000.07</span><strong id="dayNo">16</strong><span id="weekday">周日</span></span>
@@ -206,7 +214,7 @@ h1{font-size:21px;letter-spacing:.1em;margin:0}
 <button class="btn" id="info" aria-label="玩法说明" data-tip="玩法说明  ?"><canvas width="20" height="20"></canvas></button>
 </nav>
 </div>
-<div class="plate" id="hint"><span><kbd>WASD</kbd>行走</span><span>拖动鼠标环顾</span><span><kbd>E</kbd>互动</span><span><kbd>M</kbd>地图</span><span><kbd>V</kbd>声音</span></div>
+<div class="plate" id="hint"><span><kbd>WASD</kbd>行走</span><span>点击画面锁定鼠标</span><span><kbd>Shift</kbd>跑步</span><span><kbd>E</kbd>互动</span><span><kbd>Esc</kbd>日历</span><span><kbd>M</kbd>地图</span></div>
 <button class="plate" id="prompt" hidden></button>
 <div class="plate" id="msg" role="status" hidden></div>
 <div id="joy" hidden><div id="knob"></div></div>
@@ -216,7 +224,7 @@ h1{font-size:21px;letter-spacing:.1em;margin:0}
 <header><h1 id="heading"></h1><button id="close" aria-label="关闭">×</button></header>
 <div id="schoolMap" hidden><div id="floorTabs" aria-label="教学楼楼层"></div>
 <div id="grounds"></div><div id="schoolNav"><span id="atSchool"></span><button id="townLink">全城地图</button></div></div>
- <div id="map"><button hidden id="schoolLink">返回校园图</button><canvas id="atlas" width="360" height="99"></canvas><div id="stops"></div><div id="doorList"></div><p>选街区落脚，或点下方门牌直接进屋。图上浅色小巷连通前后两条街。</p></div>
+ <div id="map"><button hidden id="schoolLink">返回校园图</button><canvas id="atlas" width="360" height="99"></canvas><div id="stops"></div><div id="doorList"></div><p>选小区到街口，选楼栋到一楼门厅。面向楼梯，左边上楼，右边下楼，在窗前转弯。每层两户，面向门按 E 进出。</p></div>
 <div id="calendar" hidden>
 <div><div id="months" aria-label="四季代表日"></div>
 <div id="monthNav"><button id="prev" aria-label="上月">◀</button><strong id="monthText"></strong><button id="next" aria-label="下月">▶</button></div>
@@ -229,9 +237,9 @@ h1{font-size:21px;letter-spacing:.1em;margin:0}
 <div id="help">
 <p><span id="cityNow"></span><br>远处的钟刚报过时。店门虚掩着，街上一个人也没有。</p>
  <p>按 V 或点右上角的喇叭打开声音。夏日晴天，晌午听树上的蝉，夏夜去荷花湾听蛙。雨天试着从街心走到小卖部檐下，再进屋听听。戴耳机转身，能分辨声音的方向。</p>
-<p>WASD 移动，按住 Shift 快走。按住鼠标拖动环顾四周，也能用左右方向键转身、上下键前后走。靠近店铺、长椅或车站，按 E、空格或点提示互动。</p>
-<div id="keys"><span><kbd>M</kbd>街区地图</span><span><kbd>T</kbd>日历与时间</span><span><kbd>V</kbd>环境声与磁带</span><span><kbd>P</kbd>保存明信片</span><span><kbd>H</kbd>隐藏或显示界面</span><span><kbd>Esc</kbd>关闭菜单或出门</span><span><kbd>F</kbd>手电筒</span></div>
-<p>触屏左半边拖动行走，右半边拖动环顾。点左上角或按 T 翻开日历，能选日期和时段。每天的天气随季节变化。游戏中每秒过 2 分钟，菜单打开或页面隐藏时暂停。在河川小学按 M 翻看楼层图。教学楼中央有折返楼梯，面对楼梯，左边上楼，右边下楼。三楼外廊中央是观星露台。靠近门口按 E 进屋，回到出口或按 Esc 离开。双击画面隐藏或显示界面。浏览器允许时自动保存位置和游戏时间。</p>
+<p>WASD 行走，按住 Shift 跑步。移动鼠标环顾，点击画面锁定鼠标后可连续转身。靠近物件按 E、空格或锁定后按左键互动。对着门按 E 进出。按 Esc 打开日历并释放鼠标，再按一次关闭菜单。</p>
+<div id="keys"><span><kbd>M</kbd>街区地图</span><span><kbd>T</kbd>日历与时间</span><span><kbd>V</kbd>环境声与磁带</span><span><kbd>P</kbd>保存明信片</span><span><kbd>H</kbd>隐藏或显示界面</span><span><kbd>Esc</kbd>日历或关闭菜单</span><span><kbd>F</kbd>手电筒</span></div>
+<p>触屏左半边拖动行走，右半边拖动环顾，轻点提示互动。点左上角翻开日历，能选日期和时段。每天的天气随季节变化。游戏中每秒过 2 分钟，菜单打开或页面隐藏时暂停。在河川小学按 M 翻看楼层图。面对楼梯，左边上楼，右边下楼。三楼外廊中央是观星露台。浏览器允许时自动保存位置和游戏时间。</p>
 </div>
 </section>
 </div>
@@ -351,13 +359,13 @@ function lighting(day,season,name,m,rise,set){
  [0,0x070f20,0x23374e,0x101b24,0x566e96,1],
  [rise-77,0x0b1629,0x304561,0x182434,0x5c7198,1],
  [rise-41,0x182f58,0x77799b,0x354660,0x8493bc,1],
- [rise-14,0x435577,0xe4a085,0x826b68,0xd7a698,.8],
- [rise+23,0x6b8395,0xffc28b,0xa58b70,0xffd2a1,.42],
- [rise+102,0x517789,0xc4ccc0,0x7d8b87,0xf9f8eb,.08],
- [730,0x41647b,0xc0cbbf,0x828e8a,0xfffffa,0],
- [set-131,0x506e7c,0xe5c99c,0x948775,0xffedce,.12],
- [set-55,0x565969,0xeaa76a,0xa07759,0xffc28c,.32],
- [set-15,0x58425c,0xff8950,0x905344,0xf99b75,.68],
+ [rise-14,0x566e96,0xffb697,0x9e8283,0xdeb7a8,.8],
+ [rise+23,0x6ca5cd,0xffdb9f,0xd4b492,0xffdfb4,.42],
+ [rise+102,0x488fca,0xd9eef1,0xabced6,0xfffaf0,.08],
+ [730,0x307dc1,0xc4e9fb,0x9dc4d7,0xfffdf6,0],
+ [set-131,0x528fc8,0xffe1ac,0xc2b7a3,0xffefd4,.12],
+ [set-55,0x686e9a,0xffbe77,0xc49473,0xffce97,.32],
+ [set-15,0x694f7d,0xff9959,0xab6456,0xffae82,.68],
  [set+8,0x392f50,0xbc6766,0x683f4c,0xb77983,.95],
  [set+32,0x182b53,0x62658c,0x353e60,0x7788bd,1],
  [set+65,0x0c1932,0x314461,0x192638,0x6378a6,1],
@@ -367,16 +375,19 @@ function lighting(day,season,name,m,rise,set){
  const rgb=h=>[h>>16,h>>8&255,h&255].map(k=>k/255),mix=(x,y,t)=>x.map((c,i)=>c+(y[i]-c)*t);
  const lerp=i=>mix(rgb(a[i]),rgb(b[i]),f);
  let night=clamp(max(rise-m,m-set)/55,0,1),lamps=clamp(a[5]*(1-f)+b[5]*f+cloud*.43,0,1);
- let cast=[0xa6bab0,0x9baead,0xc7b597,0xb4c7db][season];
+ // 漫射日光随晨昏渐变，直射光另受云层和太阳高度影响。
+ const daylightLevel=clamp((min(m-rise,set-m)+42)/92,0,1);
+ let cast=[0xbdd6d5,0xb1cddd,0xdac8a8,0xc0d5e9][season];
  let gray=mix(rgb(cast),rgb(0x243240),night),tint=(color,amount,scale)=>mix(color,gray,amount).map(v=>v*scale);
- let zenith=tint(lerp(1),cloud*.69,1-cloud*.35);
- let horizon=tint(lerp(2),cloud*.85,br+snow*.08);
- let fog=tint(lerp(3),cloud*.74,.84-cloud*.26+snow*.27-rain*.085*(1-night));
- let illumination=mix(lerp(4),rgb(cast),cloud*.23*(1-night)).map((v,i)=>v*(1.125*br+snow*.09)*[[.93,1,.96],[1,1,.97],[1.03,.95,.84],[.86,.95,1.08]][season][i]);
+ let zenith=tint(lerp(1),cloud*.78,1-cloud*(.35-.15*daylightLevel));
+ let horizon=tint(lerp(2),cloud*.85,br+snow*.08+cloud*.11*daylightLevel);
+ let fog=tint(lerp(3),cloud*.74,.84-cloud*.26+snow*.18-rain*.057*(1-night)+.14*daylightLevel);
+ let illumination=mix(lerp(4),rgb(cast),cloud*.23*(1-night)).map((v,i)=>v*(1.125*br+snow*.055+cloud*.105*daylightLevel)*[[.98,1,.96],[1,1,.99],[1.03,.97,.9],[.90,.96,1.06]][season][i]);
  let sun=m>=rise&&m<set,span=set-rise,progress=sun?(m-rise)/span:mod(m-set,1440)/(1440-span);
  let arc=progress*PI,alt=sin(arc)*(sun?[.76,.91,.68,.47][season]:.54),orbit=[cos(arc)*cos(alt),sin(alt),-sin(arc)*cos(alt)];
  let stars=night*night*clamp(1.18-cloud*1.42,0,1);
- return {day,name,season,zenith,horizon,fog,illumination,rain,snow,cloud,lamps,stars,orbit,sun,mist:mist+.29*night,night,phaseAngle:mod((day-initialDay)/DAY+m/1440,29.53)*2*PI/29.53}
+ const sunshine=sun?clamp(orbit[1]*3.4,0,1)*(1-cloud)**2:0;
+ return {day,name,season,zenith,horizon,fog,illumination,rain,snow,cloud,lamps,stars,orbit,sun,daylightLevel,sunshine,mist:mist+.29*night-.19*sunshine,night,phaseAngle:mod((day-initialDay)/DAY+m/1440,29.53)*2*PI/29.53}
 }
 function weatherIcon(canvas,name,night=false,paper=false){
  const [cloud,rain,snow]=climate[name],fg=paper?'#425552':'#dedcc6',gold=paper?'#974321':'#f5c573';
@@ -396,12 +407,13 @@ function weatherIcon(canvas,name,night=false,paper=false){
  }
  })
 }
-let time=0,W,H=360,cam=0;
+let time=0,W,H=360;
 const p={alt:0,x:302,z:-90,yaw:-1.01,pitch:.103,walk:0,moving:false,sit:null};
 let room="",torch=false,resumeHall=false;
 try{let d=JSON.parse(localStorage.getItem('hechuan-walk-3D'));
  if(d&&[d.x,d.z,d.yaw,d.pitch].every(Number.isFinite)){
  resumeHall=!!d.inside;room=d.room||"";Object.assign(p,{x:d.x,z:d.z,yaw:d.yaw,pitch:d.pitch});
+ if(typeof room==='string'&&room.startsWith('unit-')&&Number.isFinite(d.alt))p.alt=d.alt;
  if(room==='school'){
    if(d.campusVersion===2&&Number.isFinite(d.alt))p.alt=clamp(d.alt,0,240);
    else if(!d.campusVersion||p.z>1270)Object.assign(p,{x:974,z:55,yaw:.025,pitch:.095})
@@ -472,9 +484,12 @@ function light(x,y,w,h,c){
 // 展开的一整圈天空。红通道是云层，绿通道是天际线，蓝通道是星光和远窗。
 // 共用的赤道星图。在地平坐标中转动天空，星群的相对位置始终不变。
 // 星野是为小城绘制的像素画，亮星和银河的位置作了构图调整。
-function skyCap(t,r,h){
+// 街景和校园共用封闭天幕，顶点距相机小于投影远裁面（约 10667）。
+function skyDome(t,r){
+ const h=6300;
  for(let i=0;i<16;i++){
    const a=i*PI/8,k=(i+1)*PI/8;
+   wall(t,r*sin(a),r*cos(a),r*sin(k),r*cos(k),-620,h+620,i*128,0,128,384);
    quad(t,[r*sin(a),h,r*cos(a)],[r*sin(k),h,r*cos(k)],[0,h,0],[0,h,0],i*128,0,128,0)
  }
 }
@@ -638,7 +653,7 @@ function treePixel(index){
  g.globalCompositeOperation='source-atop';
  if(season===0)for(let i=0;i<390;i++){
  let x=ri(20,245),y=ri(25,160);b(x,y,3,2,'#d9b7a4');b(x+1,y-1,1,4,'#eed0b5')}
- b(0,0,266,301,['#12261e58','#1016108d','#2a191046'][season]);g.globalCompositeOperation='source-over'
+ b(0,0,266,301,['#3361322b','#24351b48','#61341922'][season]);g.globalCompositeOperation='source-over'
  }
  });
  seed=saveSeed;flora.length=old;return t
@@ -976,19 +991,9 @@ function filmLayer(){
  g.putImageData(im,0,0)})
 }
 function finish(indoor){
- const {season,rain,night}=skyState;
- if(!indoor||!room&&p.x<395){
+ const {season}=skyState;
+ if((!indoor||!room&&p.x<395)&&(season===2||season===0)){
  const previousSeed=seed;seed=23;
- if(rain>0){
- for(let j=0;j<fl(348*rain);j++){
- let speed=ri(161,252)*(1+rain*.1),len=ri(2,6)*rain,dy=mod(ri(0,380)+time*speed,380);
- let x=fl(mod(ri(0,1200)-dy*(.13+rain*.1)-cam*1.01,1000));
- if(x<W)line(x,dy,x+rain,dy-len,night>.7?'#d6eceb20':'#d6eceb2b')}
- for(let i=0;i<75*rain;i++){
- let x=mod(ri(0,1130)-R(cam),985),y=ri(258,343),v=mod(time*1.7+i*.74,1);
- if(v<.35){b(x-v*13,y,1+v*24,1,'#d7ddd336');dot(x+2,y-1,'#d7ddd350')}}
- }
- if(season===2||season===0){
  let count=season===0?15:28;
  for(let j=0;j<count;j++){
  let depth=ri(2,12)*.1,fall=mod(ri(0,440)+time*48*depth,440)-35;
@@ -998,10 +1003,11 @@ function finish(indoor){
  if(x<0||x>=W||y<0||y>354)continue;
  let color=season===0?'#ead4c29b':j%2?'#b0793ca8':'#cba653a5';
  b(x,y,depth*3,2,color);dot(x+1,y+R(2*sin(fall*.2)),color)
- }}
+ }
  seed=previousSeed
  }
- g.drawImage(film,0,0)
+ g.globalAlpha=.66-.35*skyState.daylightLevel;
+ g.drawImage(film,0,0);g.globalAlpha=1
 }
 // 长途汽车站
 const hallStops=[
@@ -1069,7 +1075,7 @@ function makeStation(){
  for(let x of [630,960]){
  b(x-38,47,76,8,'#0b100d');b(x-29,35,2,13,'#141711');b(x+28,35,2,13,'#141711');b(x-32,54,64,2,'#fffddf');light(x,55,76,21,'#fdf7cd65')}
  
- b(0,0,1280,360,'#070b08a1');
+ b(0,0,1280,360,'#070b0878');
  for(let [x,y,w,h,c] of [[218,64,205,262,'#a9b7aa88'],[293,174,65,72,'#ffbc6aaf'],[629,127,170,139,'#fffce297'],[656,252,192,84,'#bacfcaaa'],[967,161,161,154,'#ffd69a9f'],[984,259,148,72,'#efc98f86'],[452,185,105,157,'#bbd9cc81']]){
  g.globalCompositeOperation='screen';light(x,y,w,h,c.slice(0,7)+'49');g.globalCompositeOperation='source-over'}
  for(let x of [630,960]){b(x-31,55,62,1,'#d9d6a8');light(x,56,47,8,'#ffffcd50')}
@@ -1118,21 +1124,33 @@ uniform sampler2D moonFace,dayMap,starMap;
 uniform float sidereal;
 uniform vec3 zenith,horizon,orb,illum;
 uniform vec4 seasonFx,weatherFx;
+uniform vec2 sunlight;
 vec2 campusUV(vec3 pt){
  float z=pt.z;
  if(z>1270.&&pt.x>=580.&&pt.x<=1460.)z+=pt.y>=238.?940.:pt.y>=118.?470.:0.;
  return vec2(pt.x,z)/vec2(2040.,2680.);
 }
+// 由地面朝太阳方向查树冠，树影固定在世界中，冬天树叶落尽。
+vec3 leafShade(){
+ if(sunlight.y<.015||weatherFx.w>2.5)return vec3(1.);
+ vec2 source=point.xz+orb.xz*(103./max(.5,orb.y));
+ vec2 uv=zone>2.5?source/vec2(2040.,2680.):(source+vec2(1190.,174.))/vec2(3580.,1440.);
+ if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))return vec3(1.);
+ float shade=1.-texture2D(contactMap,uv).a;
+ return 1.-vec3(.53,.42,.23)*shade*sunlight.y;
+}
 vec3 skyColor(vec3 v){
  float high=max(v.y,0.);
  float skyline=zone>2.5?(eye.y-49.)/2640.:0.;
  vec3 map=texture2D(image,vec2(tex.x,.78-.70*(v.y+skyline*(1.-smoothstep(.0,.38,high))))).rgb;
+ // 天顶改用俯视坐标采云，避免经线在头顶汇聚成放射纹。
+ if(high>.76)map.r=mix(map.r,texture2D(image,vec2(.48,.34)+v.xz*vec2(.095,.44)).r,smoothstep(.76,.96,high));
  float cover=weatherFx.x;
  float clouds=smoothstep(.65-cover*.47,.89-cover*.47,map.r);
  float lamp=seasonFx.x;
  bool sun=seasonFx.z>0.;
  float glow=max(0.,dot(orb,v)),radius=sun?.039:.059;
- vec3 base=mix(horizon,zenith,smoothstep(.0,.89,high));
+ vec3 base=mix(horizon,zenith,smoothstep(.0,.89-.25*sunlight.x,high));
  vec3 lightColor=sun?mix(vec3(1.,.55,.26),vec3(1.,.9,.65),smoothstep(.02,.39,orb.y)):vec3(.66,.77,.97);
  float view=(1.-cover*.76)*(sun?1.:smoothstep(.0,.12,orb.y));
  if(!sun&&orb.y<.19){
@@ -1178,6 +1196,7 @@ vec3 skyColor(vec3 v){
    }
  }
  vec3 vapor=mix(horizon*.68,zenith,.53)*(.76+.42*map.r);
+ vapor=mix(vapor,vec3(1.,.985,.94)*(.75+.28*map.r),sunlight.y*.91);
  vapor+=lightColor*(1.-lamp*.76)*(.07+.23*pow(glow,6.))*view;
  base=mix(base,vapor,clouds*(.57+cover*.4)*(.41+.59*smoothstep(0.,.15,high)));
  base=mix(base,fog,.87*(1.-smoothstep(-.07,.16,high)));
@@ -1190,7 +1209,7 @@ void main(){
  if(kind==14.){
    bool wet=weatherFx.y>0.;
    vec3 flake=weatherFx.z>0.?vec3(.94,.95,1.):weatherFx.w==2.?vec3(.71,.38,.13):vec3(.99,.75,.71);
-   float alpha=wet?.29:.87;
+   float alpha=wet?value:.87;
    if(weatherFx.z>0.){
      float r=length(point-eye);
      alpha*=smoothstep(5.,18.,r)*(1.-smoothstep(290.,470.,r));
@@ -1209,10 +1228,11 @@ void main(){
    vec2 edge=min(tex,1.-tex);
    float rim=step(min(edge.x*2.,edge.y),.045);
    float stain=hash(floor(tex*vec2(51.,7.)));
-   t=vec4(vec3(.32,.322,.293)*(.92+.16*stain-.27*rim),1.);
+   t.rgb=vec3(.32,.322,.293)*(.92+.16*stain-.27*rim);
  }
  if(t.a<.64)discard;
- if(kind==8.)t.rgb=mix(texture2D(dayMap,tex).rgb*.83,t.rgb,seasonFx.x);
+ float day=sunlight.x,beamLight=sunlight.y;
+ if(kind==8.)t.rgb=mix(texture2D(dayMap,tex).rgb*(.83+.13*day),t.rgb,seasonFx.x);
  if(kind==11.&&weatherFx.w>2.5)discard;
  vec3 c=t.rgb*(blankBack?1.:value>3.?value-4.:value);
  float dist=length(eye-point);
@@ -1246,15 +1266,15 @@ void main(){
  }else if(kind==5.){
  c*=.82+.18*sin(clock*2.+point.x*.02);
  }
- // 阴天的环境光和旧日光管的局部照明
+ // 校园外廊、操场与教室各自保留明暗差。
  if(zone>2.5){
    vec3 fields=texture2D(contactMap,campusUV(point)).rgb;
    float shelter=smoothstep(.16,.4,fields.b),interior=smoothstep(.55,.88,fields.b);
    float lamp=seasonFx.x;
    float pool=fields.g;
-   vec3 building=vec3(.245,.256,.218)+illum*.37+pool*vec3(.61,.71,.67)*(.55+.6*lamp);
-   vec3 yard=illum*.88+vec3(.5,.37,.214)*lamp*pool;
-   vec3 porch=illum*.54+vec3(.099,.119,.108)+pool*vec3(.48,.55,.44)*(.4+.65*lamp);
+   vec3 building=vec3(.28,.28,.25)+illum*(.37+.12*day)+pool*vec3(.64,.69,.63)*(.50+.6*lamp);
+   vec3 yard=illum*(.91+.08*day+beamLight*vec3(.08,.045,.01))+vec3(.5,.37,.214)*lamp*pool;
+   vec3 porch=illum*(.55+.09*day)+vec3(.125,.14,.136)+pool*vec3(.50,.54,.44)*(.4+.65*lamp);
    vec3 shade=mix(mix(yard,porch,shelter),building,interior);
    if(kind==6.){
      vec2 sand=floor(point.xz*.63);float speck=fract(sin(dot(sand,vec2(41.31,73.27)))*4579.17);
@@ -1267,22 +1287,24 @@ void main(){
        if(hash(floor(point.xz/vec2(12.,8.)))<.08&&abs(leaf.x)+abs(leaf.y+.4*leaf.x)<3.)c=vec3(.54,.31,.098);
      }
      c*=fields.r;
+     if(shelter<.1&&point.y<5.)c*=leafShade();
    }else c*=.62+.38*smoothstep(0.,20.,point.y);
    c*=shade;
    if(kind==7.)c=t.rgb*value;
    if(kind==13.)c=t.rgb*(.74+.57*lamp);
    mist*=mix(.86,.28,interior);
  }else if(zone>1.5){
-   vec3 lighting=vec3(.235,.249,.23);
+   // 从背光处补入天光，降低灯泡正下方的峰值。
+   vec3 lighting=vec3(.293,.297,.278)+illum*day*vec3(.205,.188,.157);
    for(int i=0;i<4;i++){
      vec3 delta=point-bulb[i]; delta.y*=.71;
      float falloff=1.-smoothstep(7.,142.,length(delta));
-     lighting+=falloff*falloff*(i==2?vec3(.94,.73,.52):vec3(.85,.97,.93))*1.45;
+     lighting+=falloff*falloff*(i==2?vec3(.94,.73,.52):vec3(.93,.97,.90))*(1.39-.26*day);
    }
    float border=min(min(point.x,point.z),min(bounds.x-point.x,bounds.y-point.z));
    float contact=min(point.y,kind==6.?border:point.y);
    if(kind==6.){contact=border;c*=texture2D(contactMap,point.xz/bounds).r;}
-   if(kind!=7.)c*=lighting*(.60+.40*smoothstep(0.,23.,contact));
+   if(kind!=7.)c*=lighting*(.68+.32*smoothstep(0.,23.,contact));
    if(kind==7.)c*=.89+.032*sin(clock*24.);
    mist*=.61;
 if(kind==10.)c*=illum*(.9+.14*sin(point.y*.1));
@@ -1290,10 +1312,11 @@ if(kind==10.)c*=illum*(.9+.14*sin(point.y*.1));
  }else if(zone<.5){
    float lamp=seasonFx.x;
    float luma=dot(c,vec3(.27,.59,.14));
-   float shade=kind==8.?mix(.69,.68,lamp):.66;
-   vec3 dark=mix(vec3(luma),c,kind==9.?.86:.61)*shade*vec3(.94,1.00,.962);
-   c=mix(dark,c*.88,smoothstep(.45,.96,luma));
-   if(point.z>142.&&kind!=7.)c*=.83+.06*sin(point.x*.031);
+   float shade=(kind==8.?.69:.68)+day*.16;
+   vec3 tint=mix(vec3(.96,1.,1.01),vec3(1.04,1.,.945),beamLight);
+   vec3 shaded=mix(vec3(luma),c,kind==9.?.98:.71+.205*day)*shade*tint;
+   c=mix(shaded,c*(.90+.055*day),smoothstep(.45,.96,luma));
+   if(point.z>142.&&kind!=7.)c*=.85+.085*day+.05*sin(point.x*.031);
    float glow=smoothstep(.53,.94,luma)*lamp;
    if(kind==9.)glow=0.;
    c*=mix(illum,vec3(1.2,1.06,.91),glow);
@@ -1316,8 +1339,8 @@ if(kind==10.)c*=illum*(.9+.14*sin(point.y*.1));
          if(abs(t.x)+abs(t.y+t.x*.44)*1.65<2.25)c=mix(c,vec3(.52,.26,.055)*illum,.74);
        }
      }
-     vec3 shadeMap=texture2D(contactMap,(point.xz+vec2(1190.,174.))/vec2(3580.,872.)).rgb;
-     c*=.92;
+     vec3 shadeMap=texture2D(contactMap,(point.xz+vec2(1190.,174.))/vec2(3580.,1440.)).rgb;
+     c*=.92+.065*day+beamLight*vec3(.115,.078,.027);
      float snow=weatherFx.z;
      if(snow>0.){
        float salt=hash(floor(point.xz*.31)),u=point.x*.037,v=point.z*.065;
@@ -1327,20 +1350,33 @@ if(kind==10.)c*=illum*(.9+.14*sin(point.y*.1));
        c=mix(c,vec3(.56,.62,.64)*illum*(.87+salt*.13),flurry);
      }
      c+=lamp*(vec3(.4,.26,.115)*shadeMap.g+vec3(.14,.207,.215)*shadeMap.b);
-     c*=shadeMap.r;
+     c*=shadeMap.r*leafShade();
    }else if(value>3.&&weatherFx.z>0.&&luma<.76){
      float k=hash(floor(point.xz*.7));
      c=mix(c,vec3(.57,.61,.64)*illum,clamp((weatherFx.z+k*.33-.29),0.,.95));
    }
    if(kind==7.)c=t.rgb*value;
+ }else if(zone>1.1){
+   // 楼梯转角窗和楼道吸顶灯，每层独立照明。
+   float turn=smoothstep(158.,221.,point.z);
+   float height=mod(point.y+5.-54.*turn,108.);
+   float pool=1.-smoothstep(4.,141.,length(vec3(point.x-152.,height-92.,point.z-mix(50.,246.,turn))));
+   float windowLight=max(smoothstep(146.,278.,point.z),1.-smoothstep(.0,110.,point.z));
+   if(kind==10.)c*=illum*1.17;
+   else if(kind!=7.)c*=vec3(.31,.325,.31)+illum*(.22+.48*windowLight)+vec3(.77,.625,.40)*(.17+.86*pool);
+   mist*=.31;
  }else if(kind!=7.){
-   c*=mix(vec3(1.),illum,.33);
+   c*=mix(vec3(1.),illum,.33)*(.99+.10*day);
  }
  float Y=dot(c,vec3(.299,.587,.114));
- c=mix(vec3(Y),c,.83);
+ // 保留像素的明暗边界，抬高中间调，亮色招牌和灯光逐渐收敛。
+ c=mix(vec3(Y),c,.945+.105*day);
+ c*=1.+(.14+.20*day)*(1.-smoothstep(.14,.82,Y));
+ vec3 excess=max(c-.76,vec3(0.));
+ c+=excess/(1.+excess*3.65)-excess;
  c=mix(c,fog,mist*.94);
  float grain=hash(floor(point.xz*1.9+point.y*vec2(1.7,3.4)));
- c*=.94+.12*grain;
+ c*=.96+.08*grain;
  if(torch>.5&&kind!=3.&&mirror>0.){
    vec2 center=(gl_FragCoord.xy-.5*res)/res.y;
    float ring=1.-smoothstep(.10,.39,length(center));
@@ -1350,7 +1386,7 @@ if(kind==10.)c*=illum*(.9+.14*sin(point.y*.1));
  gl_FragColor=vec4(c,1.);
 }`);
 gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
-let uni={};for(let k of ['starMap','sidereal','zone','torch','bounds','bulb','contactMap','eye','rot','scale','mirror','offset','res','fog','density','zenith','horizon','orb','illum','seasonFx','weatherFx','moonFace','dayMap','clock','material','image','reflection'])uni[k]=gl.getUniformLocation(program,k);
+let uni={};for(let k of ['starMap','sidereal','zone','torch','bounds','bulb','contactMap','eye','rot','scale','mirror','offset','res','fog','density','zenith','horizon','orb','illum','sunlight','seasonFx','weatherFx','moonFace','dayMap','clock','material','image','reflection'])uni[k]=gl.getUniformLocation(program,k);
 const attr=['xyz','uv','brightness'].map(k=>gl.getAttribLocation(program,k));for(let loc of attr)gl.enableVertexAttribArray(loc);
 gl.uniform1i(uni.image,0);gl.uniform1i(uni.reflection,1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
 let meshes=[],blocks=[],spots=[],atlas,metal,colors,sides,mural,railCar,waterTex,treeTex=[],roomFloor,ceiling,props,panorama,trainAt=-12,trainOffset=0;
@@ -1497,6 +1533,27 @@ function schoolMap(level=floorOf(p.alt)){
  let marker=document.createElement('i');marker.style.left=p.x/20.4+'%';marker.style.bottom=p.z/17.4+'%';marker.style.transform='translate(-50%,50%) rotate('+p.yaw+'rad)';if(level===floorOf(p.alt)||p.z<1280&&p.alt===0)board.append(marker);
  $('atSchool').textContent='当前在'+schoolPosition().name+'　·　点击地点前往'
 }
+// 用现有光照图的透明度保存树叶间隙，只在建场景时生成。
+function canopyMap(map,trees,dx=0,dz=0){
+ const old=seed;seed=713;
+ const crown=surface(100,100);
+ onto(crown,()=>{
+   for(let i=0;i<115;i++){
+     const a=rand()*2*PI,r=Math.sqrt(rand())*38,x=50+r*cos(a),y=50+r*sin(a);
+     oval(x,y,ri(5,11),ri(5,9),'#00000055');
+     for(let j=0;j<8;j++)b(x+ri(-9,8),y+ri(-8,7),ri(1,5),ri(1,4),'#00000078')
+   }
+ });
+ onto(map,()=>{
+   g.save();g.globalCompositeOperation='destination-out';g.globalAlpha=.77;
+   for(let [x,z,k] of trees){
+     g.save();g.translate((x+dx)*.5,(z+dz)*.5);g.rotate(rand()*PI);
+     g.drawImage(crown,-50*k,-50*k,100*k,100*k);g.restore()
+   }
+   g.restore()
+ });
+ seed=old
+}
 // 校园的红通道是接触阴影，绿通道是灯光，蓝通道区分露天、雨廊和室内。
 function schoolLightMap(){
  let w=1020,h=870,layer=surface(w,h),pixels=layer.getContext('2d').createImageData(w,h);
@@ -1543,12 +1600,13 @@ function schoolLightMap(){
    }
    out.putImageData(src,0,635+235*story)
  }
+ canopyMap(atlas,schoolGrove);
  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,floorShade);params();
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);gl.activeTexture(gl.TEXTURE0)
 }
-// 雪花和建筑使用同一个投影和深度缓冲。街道与车站夹巷也有露天区域。
-const weatherBuffer=gl.createBuffer(),weatherVertices=new Float32Array(4600*12);
+// 雨雪共用建筑的投影和深度缓冲。每滴雨最多占一条雨丝和两段水花。
+const weatherBuffer=gl.createBuffer(),weatherVertices=new Float32Array(4600*6*3*2);
 function weatherExposed(x,y,z,campus){
  if(campus){
    if(x<0||z<0||x>2040||z>1740)return false;
@@ -1557,29 +1615,55 @@ function weatherExposed(x,y,z,campus){
    return y>=241||!onLookout(x,z)
  }
  if(inside)return x>=25&&x<395&&z>=-72&&z<=96;
- if(y<100)for(const [a,b,w,d,,h,slope] of streetRoofs){
+ if(y<150)for(const [a,b,w,d,,h,slope] of streetRoofs){
    if(x>=a&&x<=a+w&&z>=b-d&&z<=b&&y<h-slope*(b-z)/d)return false
  }
  return true
 }
+// 限定实际有路面的位置，不能让水花悬在江面、街区边界外或雨棚下。
+function rainSurface(x,z,campus){
+ if(campus&&onLookout(x,z)&&z<1280)return 240;
+ if(!inside&&(x< -1190||x>2350||z< -174||z>664&&(!courtAt(x,z)||z>1200)))return null;
+ return weatherExposed(x,0,z,campus)?0:null
+}
 function drawWeather(eyeY){
  let {rain,snow,season}=skyState;
  const campus=room==='school';
- if(!campus&&(!snow||room))return;
+ if(!campus&&(room||!snow&&!rain))return;
  if(!rain&&!snow&&season!==0&&season!==2)return;
  // 雪层高度固定，爬楼和抬头都不会抬高雪花。仅在视距外循环使用粒子。
- const height=snow?(campus?644:404):404+p.alt;
+ const height=snow||rain?(campus?644:404):404+p.alt;
  let t=time,count=rain?fl(2480*rain):snow?fl(2650*snow*height/404):186,n=0;
  const add=(x,y,z,s)=>{
    weatherVertices[n++]=x;weatherVertices[n++]=y;weatherVertices[n++]=z;weatherVertices[n++]=0;weatherVertices[n++]=0;weatherVertices[n++]=s
  };
+ const sx=sin(p.yaw),sz=cos(p.yaw),sp=sin(p.pitch),cp=cos(p.pitch);
  for(let j=0;j<count;j++){
    let speed=rain?247+j%109:snow?26+j%16:18+j%24;
    let y=height-mod(37.9182*j+t*speed,height),wind=rain?y*.15:sin(t*1.5+j)*12;
    let x=mod(j*237.526+wind-p.x+470,940)+p.x-470,z=mod(j*139.327-p.z+470,940)+p.z-470;
-   let d=snow?Math.sqrt((x-p.x)**2+(y-eyeY)**2+(z-p.z)**2):(x-p.x)*sin(p.yaw)+(z-p.z)*cos(p.yaw);
+   if(rain){
+     const depth=((x-p.x)*sx+(z-p.z)*sz)*cp+(y-eyeY)*sp;
+     if(depth>7&&depth<470&&weatherExposed(x,y,z,campus)){
+       const len=min(8+rain*3,depth*.022),alpha=(.17+.04*rain)*(1-skyState.night*.22)*min(1,(470-depth)/120);
+       add(x,y,z,alpha);add(x+len*.15,y+len,z,alpha*.6)
+     }
+     // 雨丝过地面后的短暂回弹。由同一条轨迹还原落点，不依赖屏幕坐标。
+     const u=x-wind,terrace=campus&&z<1280&&onLookout(u+240*.15,z);
+     const base=terrace?240:0,hitX=u+base*.15;
+     const life=mod(height-y+base,height)/(speed*.18);
+     if(life>=1||rainSurface(hitX,z,campus)!==base)continue;
+     const d=((hitX-p.x)*sx+(z-p.z)*sz)*cp+(base-eyeY)*sp;
+     if(d<=0||d>395)continue;
+     const r=.24+life*1.9,dx=r*cos(j),dz=r*sin(j),h=base+.18;
+     const alpha=.45*(1-life*life)*min(1,(395-d)/130);
+     add(hitX-dx,h,z-dz,alpha);add(hitX+dx,h,z+dz,alpha);
+     add(hitX+dx,h,z+dz,alpha);add(hitX+dx*1.3,h+3.7*life*(1-life),z+dz*1.3,alpha);
+     continue
+   }
+   let d=snow?Math.sqrt((x-p.x)**2+(y-eyeY)**2+(z-p.z)**2):(x-p.x)*sx+(z-p.z)*sz;
    if((snow?d<=5||d>=470:d<9)||!weatherExposed(x,y,z,campus))continue;
-   add(x,y,z,clamp((snow?285:325)/d,1.1,4.7));if(rain)add(x+1.36,y+8+rain*3,z,1)
+   add(x,y,z,clamp((snow?285:325)/d,1.1,4.7))
  }
  if(!n)return;
  gl.bindBuffer(gl.ARRAY_BUFFER,weatherBuffer);gl.bufferData(gl.ARRAY_BUFFER,weatherVertices.subarray(0,n),gl.DYNAMIC_DRAW);
@@ -1599,7 +1683,7 @@ function drawWeather(eyeY){
    let toward=(sin(p.yaw)>0?r:l)-p.x,front=(cos(p.yaw)>0?k:f)-p.z;
    if(abs(p.pitch)<.59&&toward*sin(p.yaw)+front*cos(p.yaw)< -12)continue
  }
- gl.uniform3f(uni.offset,t===railCar?trainOffset:t.kind===3?p.x:0,0,t.kind===3?p.z:0);
+ gl.uniform3f(uni.offset,t===railCar?trainOffset:t.shuttle?modelOffset():t.kind===3?p.x:0,0,t.kind===3?p.z:0);
  gl.uniform2f(uni.material,t.kind,t.printed?1:0);
  gl.bindTexture(gl.TEXTURE_2D,t.id);gl.bindBuffer(gl.ARRAY_BUFFER,t.buf);
  gl.vertexAttribPointer(attr[0],3,gl.FLOAT,false,24,0);
@@ -1639,15 +1723,16 @@ function pixelEffects(f,y){
  }
 }
 function draw3(){
- const bob=p.moving?sin(p.walk)*.87:0,y=(room==='school'?p.alt:0)+(p.sit?33:49+bob);
+ const bob=p.moving?sin(p.walk)*.87:0,y=p.alt+(p.sit?33:49+bob);
  refreshDials();
- const s=skyState,fog=inside&&room!=='school'?[.076,.088,.079]:s.fog;
+ const s=skyState,fog=inside&&room!=='school'?[.105,.11,.105]:s.fog;
+ gl.uniform2f(uni.sunlight,s.daylightLevel,s.sunshine);
  gl.uniform3fv(uni.illum,s.illumination);gl.uniform3fv(uni.orb,s.orbit);
  gl.uniform3fv(uni.zenith,s.zenith);gl.uniform3fv(uni.horizon,s.horizon);
  gl.uniform4f(uni.seasonFx,s.lamps,s.stars,s.sun?1:-1,s.phaseAngle);
  gl.uniform1f(uni.sidereal,mod((cityTime-initialDay)/DAY/365.25+.378+(cityTime-s.day)/DAY-1320/1440,1));
  gl.uniform4f(uni.weatherFx,s.cloud,s.rain,s.snow,s.season);
- gl.uniform1f(uni.zone,room==='school'?3:room?2:inside?1:0);gl.uniform1f(uni.torch,torch?1:0);
+ gl.uniform1f(uni.zone,room==='school'?3:units.has(room)?1.25:room?2:inside?1:0);gl.uniform1f(uni.torch,torch?1:0);
  gl.uniform2f(uni.bounds,rw,rd);gl.uniform3fv(uni.bulb,lumens);
  let f=clamp(W*.53,215,355);
  gl.uniform3f(uni.eye,p.x,y,p.z);gl.uniform4f(uni.rot,cos(p.yaw),sin(p.yaw),cos(p.pitch),sin(p.pitch));gl.uniform2f(uni.scale,2*f/W,f/180);
@@ -1655,7 +1740,7 @@ function draw3(){
  trainOffset=2640-mod(time-trainAt,33)*153;if(trainOffset<853)trainOffset=5600;
  renderPass(true,fog);renderPass(false,fog);
  drawWeather(y);
- ctx.drawImage(stage,0,0);pixelEffects(f,y);cam=p.yaw*221;finish(inside)
+ ctx.drawImage(stage,0,0);pixelEffects(f,y);finish(inside)
 }
 
 
@@ -1866,11 +1951,7 @@ function streetScene(){
  });
  wall(catTex,366,108,389,108,16,15);
  
- for(let i=0;i<16;i++){
- let a=i*PI/8,k=(i+1)*PI/8;
- wall(panorama,684*sin(a),684*cos(a),684*sin(k),684*cos(k),-180,7380,i*128,0,128,384)
- }
- skyCap(panorama,684,7200);
+ skyDome(panorama,1350);
  spots=hot.map(s=>({...s,z:['splash','train'].includes(s.id)?-142:s.id==='bench'?95:s.id==='post'?88:109}));
  let ferrySeat=spots.find(s=>s.id==='bench'&&s.x<0);if(ferrySeat)ferrySeat.x=-945;
  spots.push({x:377,z:107,title:'看看橘猫',id:'cat',text:'它蜷在掉漆的长椅上。背后的窗子一扇也没开。',range:34},{x:2020,z:98,title:'坐下听火车',id:'bench',range:38},{x:-1010,z:-141,title:'看看河面',id:'splash',text:'对面的楼房慢慢隐进了雾里。',range:44})
@@ -1893,7 +1974,7 @@ function scene(){
  }
  meshes=[];blocks=[];
  colors=art(palette.length,1,()=>palette.forEach((c,i)=>dot(i,0,c)));
- if(room)interior();else if(inside)stationScene();else{streetScene();districtTwo()}
+ if(units.has(room))unitHall(units.get(room));else if(room)interior();else if(inside)stationScene();else{streetScene();districtTwo()}
  if(room==='school')schoolLightMap();else bakeContacts();upload();
  if(room!=='school')schoolFoliage=[];
  if(!inside)cachedStreet={trees:skyState.season+'-'+skyState.snow,meshes,blocks,spots,colors,lights:[...streetLights]}
@@ -2252,7 +2333,8 @@ function cityAudio(ctx,output){
    call('gutter','drop',drips,rain?roof*.96+.14*shade:0,.049,.61,2.1,roofPan||-.45,.89);
    // 桥上的列车按画面同一坐标经过。车厢越过视野后，轨道的低鸣稍后才消退。
    let trainX=3015-mod(time-trainAt,33)*153;
-   let bridge=campus?0:unit((x-1190)/544)*unit((469-z)/403);
+   const railYard=(inside?units.get(room)||households.get(room)?.unit:null)?.rail||(!inside&&courtAt(x,z)===estates[1]);
+   let bridge=campus?0:railYard?.23:unit((x-1190)/544)*unit((469-z)/403);
    let train=bridge*unit((828-abs(x-trainX))/543);
    bed('rail',street,39*train,azimuth(trainX-x,-300-z)*.74,.18,1+.045*clamp((trainX-x)/200,-1,1));
    if(indoors){
@@ -2275,6 +2357,14 @@ function cityAudio(ctx,output){
        case 'hair':faucet(179,310,1.19);machine('fan',266,246,7,148,.74);break;
        case 'home':
          if(!switches.tv)machine('static',56,144,9.7,133,.77);faucet(37,372,.78);break;
+       case 'wedding':
+         machine(switches.weddingTape?'reel':'static',173,164,switches.weddingTape?10:4,135,1.08);break;
+       case 'piano':
+         clock=[307,207];call('paper','leaf',local,.28,.026,7,14,panAt(132,171),.83);break;
+       case 'model':
+         if(switches.miniLine)machine('drive',154+modelOffset(),142,16,120,1.28);break;
+       case 'sewing':
+         clock=[300,202];faucet(25,321,.94);break;
        case 'cinema':
          clock=[195,137];if(switches.reel)machine('reel',339,181,23,232);
          machine('fan',192,498,10,196,.67);break;
@@ -2297,7 +2387,15 @@ function cityAudio(ctx,output){
        case 'grade1':case 'grade2':case 'grade3':case 'grade4':case 'grade5':case 'grade6':
          call('paper','leaf',local,.43*highWind,.044,6,16,panAt(...campus.wing.at(66,73)),.71);break;
        case 'post':call('paper','leaf',local,.42,.038,5,12,panAt(179,313),.94);break;
-       case 'hall':clock=[806,237];machine('bubbles',476,101,16,90,.84);break
+       case 'hall':clock=[806,237];machine('bubbles',476,101,16,90,.84);break;
+       default:{
+         const flat=households.get(room);
+         if(flat&&!flat.original&&switches[room+'Keepsake']){
+           const source=spots.find(s=>s.sid===room+'Keepsake');
+           const kind=memories[flat.story][0];
+           if(source)machine(kind===1?'bubbles':kind===2?'static':'drive',source.x,source.z,10,135,.88)
+         }
+       }
      }
      if(clock){
        let [a,b]=clock,sec=fl(now);
@@ -2380,7 +2478,10 @@ function icons(){
 function say(s,secs=3){
  $('msg').textContent=s;$('msg').hidden=false;$('prompt').hidden=true;$('hint').hidden=true;toast=time+secs
 }
-function areaName(){if(room==='school')return schoolPosition().name;if(room)return places.find(s=>s[0]===room)[1];if(!inside&&p.z>148){
+function areaName(){
+ if(units.has(room))return units.get(room).short+' · '+(p.alt%unitRise?'楼梯':(1+R(p.alt/unitRise))+'楼');
+ if(room==='school')return schoolPosition().name;if(room)return places.find(s=>s[0]===room)[1];if(!inside&&p.z>148){
+ const court=courtAt(p.x,p.z);if(court)return court.name;
  if(p.z<299){
    if(p.x> -892&&p.x< -699)return '水塔弄';
    if(p.x>303&&p.x<413)return '晾衣巷';
@@ -2392,17 +2493,18 @@ function areaName(){if(room==='school')return schoolPosition().name;if(room)retu
 function findSpot(){
  let result=null,best=1e5;
  for(let s of spots){
+ if(units.has(room)&&abs(s.level*unitRise-p.alt)>6)continue;
  if(room==='school'&&abs((s.level||0)*riseH-p.alt)>8)continue;
  if(s.id==='stars'&&p.pitch>.31)continue;
  let dx=s.x-p.x,dz=s.z-p.z,d=Math.hypot(dx,dz);
- if(d>(s.id==='door'?66:s.id==='out'?52:max(45,s.range+8)))continue;
+ if(d>(units.has(room)?s.range:s.id==='door'?66:s.id==='out'?52:max(45,s.range+8)))continue;
  if(inside&&partitions.some(([a,b,w,d,level])=>{
  if(room==='school'&&level!==floorOf(p.alt))return false;
  let n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dz)));
  for(let j=1;j<n-2;j++)if(p.x+dx*j/n>a&&p.x+dx*j/n<a+w&&p.z+dz*j/n>b&&p.z+dz*j/n<b+d)return true;
  return false}))continue;
  let dot=(dx*sin(p.yaw)+dz*cos(p.yaw))/max(1,d),score=d-dot*23-(s.id==='door'?18:0);
- if(score<best&&(dot>-.16||d<(s.id==="out"?8:28))){result=s;best=score}}
+ if(score<best&&(units.has(room)?dot>.32:dot>-.16||d<(s.id==="out"?8:28))){result=s;best=score}}
  return result
 }
 function status(){
@@ -2422,7 +2524,19 @@ function interaction(){
  }
 if(s.id==='guide')return openMenu('campus');
  if(s.id==='seat'){p.sit=s;p.yaw=s.face;p.pitch=.055;toast=0;status();return}
+ if(s.id==='piano'){
+   const melody=[[261.63,329.63,392,493.88,440,392],[329.63,293.66,261.63,329.63,293.66,261.63]];
+   melody[switches.phrase?1:0].forEach((f,i)=>{
+     tone(f,1.12,.061,i*.24,'triangle');tone(f*2,.41,.026,i*.24)
+   });
+   switches.phrase=!switches.phrase;scene();near=findSpot();
+   return say(soundOn?s.text:'翻到下一页练习曲。按 V 打开声音，再弹一次。',2.8)
+ }
  if(s.id==='change'){
+ if(s.sid==='miniLine'){
+   modelPhase+=switches.miniLine?(time-modelStart)*.86:0;modelStart=time;
+   if(!switches.miniLine){tone(554,.62,.038);tone(659,.51,.027,.14)}
+ }
  switches[s.sid]=!switches[s.sid];
  if(s.sid==='mail'&&switches.mail){switches.postmark=skyState.day;s.text='邮戳上是 '+datestr(skyState.date)+'。'}
  scene();near=findSpot();tone(switches[s.sid]?381:202,.105,.038);say(s.text,2.4);return
@@ -2449,15 +2563,20 @@ let fly=-99,flyX=0,ate=-99,snack='';
 function flash(){torch=!torch;icons();tone(143,.07)}
 $('flash').onclick=flash;
 function clearInput(){
- held.clear();stick=null;drag=null;forward=strafe=0;$('joy').hidden=true;world.style.cursor='grab';p.moving=false
+ held.clear();stick=null;drag=null;forward=strafe=0;$('joy').hidden=true;p.moving=false
 }
-function closeMenu(){if(menu)lastClock=performance.now();menu='';$('overlay').hidden=true;clearInput();document.activeElement?.blur()}
+function closeMenu(){
+ if(menu)lastClock=performance.now();
+ menu='';$('overlay').hidden=true;$('screen').classList.remove('inMenu');clearInput();document.activeElement?.blur()
+}
 $('townLink').onclick=()=>openMenu('map');
 $('schoolLink').onclick=()=>openMenu('campus');
 function showMap(){openMenu(room==='school'&&menu!=='map'?'campus':'map')}
  function openMenu(tab){
  if(menu===tab)return closeMenu();
  if(!menu)syncClock();
+ $('screen').classList.add('inMenu');
+ if(document.pointerLockElement===world)document.exitPointerLock();
  menu=tab;clearInput();$('hud').classList.remove('off');$('overlay').hidden=false;$('map').hidden=tab!=='map';$('help').hidden=tab!=='help';$('heading').textContent=tab==='map'?'河川市 · 沿江导览图':'小城夏日 2000';
  $('calendar').hidden=tab!=='calendar';
  $('schoolMap').hidden=tab!=='campus';$('schoolLink').hidden=room!=='school';
@@ -2559,16 +2678,37 @@ function stairSurface(x,z,from=p.alt){
  if(z>=1610&&z<1639&&x>900&&x<1140)return NaN;
  return flat
 }
+// 直行上左梯，在窗前折返走右梯。取离当前脚面最近的一段，不能穿过楼板或扶手。
+const unitRise=108;
+function unitHeight(unit,x,z){
+ const top=(unit.floors-1)*unitRise;
+ if(z<=104)return R(p.alt/unitRise)*unitRise;
+ if(x<100||x>204||z<228&&x>143&&x<161)return NaN;
+ let u=clamp((z-104)/120,0,1)*unitRise/2;
+ if(x>152)u=unitRise-u;
+ const alt=u+R((p.alt-u)/unitRise)*unitRise;
+ return alt<0||alt>top?NaN:alt
+}
 function walkTo(x,z){
  if(!fits(x,z))return;
  if(room==='school')p.alt=stairSurface(x,z);
+ if(units.has(room))p.alt=unitHeight(units.get(room),x,z);
  p.x=x;p.z=z
 }
 function fits(x,z){
  if(room){if(x<10||z<10||x>rw-10||z>rd-10)return false}
  else if(inside){
  if(x<41||x>1170||z< -53||z>212||x<410&&z>77||x>376&&x<415&&z<1)return false
- }else if(x<left||x>right||z< -145||z>609)return false;
+ }else if(z>609){
+   if(!courtAt(x,z)||z>1190)return false
+ }else if(x<left||x>right||z< -145)return false;
+ const unit=units.get(room);
+ if(unit){
+   const alt=unitHeight(unit,x,z);
+   if(!Number.isFinite(alt)||abs(p.alt-alt)>5.5||z>95&&z<=104&&(x<100||x>204||x>143&&x<161))return false;
+   if(z>95&&((alt===0&&x>=161)||(alt===(unit.floors-1)*unitRise&&x<=143)))return false;
+   return !(z<29&&(x<86||x>218))
+ }
  const campus=room==='school',alt=campus?stairSurface(x,z):0;
  if(campus&&(!Number.isFinite(alt)||abs(p.alt-alt)>5.5))return false;
  for(let [a,b,u,v,level] of blocks)if((!campus||level===floorOf(alt))&&x>a-8&&x<u+8&&z>b-8&&z<v+8)return false;
@@ -2580,13 +2720,16 @@ function tick(dt){
  const key=k=>Number(held.has(k));
  let spin=key('ArrowRight')-key('ArrowLeft'),tilt=key('PageUp')-key('PageDown');
  p.yaw+=spin*dt*1.79;p.pitch=clamp(p.pitch+tilt*dt,-1.16,1.50);
- let up=key('KeyW')-key('KeyS')+key('ArrowUp')-key('ArrowDown')+forward,side=key('KeyD')-key('KeyA')+strafe,r=Math.hypot(up,side),fast=held.has('ShiftLeft')||held.has('ShiftRight')||abs(forward)>.95;
- let dist=(fast?108:61)*dt/max(1,r);
+ let up=key('KeyW')-key('KeyS')+key('ArrowUp')-key('ArrowDown')+forward,side=key('KeyD')-key('KeyA')+strafe,r=Math.hypot(up,side);
+ const run=held.has('ShiftLeft')||held.has('ShiftRight'),fast=run||abs(forward)>.95;
+ let dist=(run?168:fast?108:61)*dt/max(1,r);
  if(spin||tilt||r>.05){dirty=true;moved=true}
  p.moving=r>.05;
  if(p.moving){
  p.sit=null;let dx=(sin(p.yaw)*up+cos(p.yaw)*side)*dist,dz=(cos(p.yaw)*up-sin(p.yaw)*side)*dist;
- walkTo(p.x+dx,p.z);walkTo(p.x,p.z+dz);
+ // 跑步时分小步检测台阶高度，低帧率也不会越过一级台阶。
+ const steps=Math.ceil(Math.hypot(dx,dz)/5);
+ for(let i=0;i<steps;i++){walkTo(p.x+dx/steps,p.z);walkTo(p.x,p.z+dz/steps)}
  p.walk+=dt*(fast?14:9)
  }
  near=findSpot();status();soundtrack(Math.hypot(p.x-oldX,p.z-oldZ),fast)
@@ -2598,7 +2741,7 @@ window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey)return;
  let k=e.code;if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','PageDown','PageUp'].includes(k))e.preventDefault();
  if(e.repeat)return;
- if(k==='Escape'){if(menu)closeMenu();else if(p.sit)p.sit=null;else if($('hud').classList.contains('off'))hideHUD();else if(room)leave();else if(inside)travel(7);else clearInput();return}
+ if(k==='Escape'){e.preventDefault();if(menu)closeMenu();else openMenu('calendar');return}
  if(k==='KeyM')return showMap();
  if(k==='KeyT')return openMenu('calendar');
  if(k==='KeyV')return audioSwitch();
@@ -2610,12 +2753,34 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>held.delete(e.code));
 let lastTap=-1;
+// 浏览器可能直接消费 Esc，只派发 pointerlockchange。
+let mouseLocked=false;
+document.addEventListener('pointerlockchange',()=>{
+ const wasLocked=mouseLocked;
+ mouseLocked=document.pointerLockElement===world;
+ if(mouseLocked&&menu)document.exitPointerLock();
+ if(wasLocked&&!mouseLocked&&!menu&&!document.hidden&&document.hasFocus())openMenu('calendar')
+});
+document.addEventListener('pointerlockerror',()=>{
+ if(!menu)say('鼠标未锁定，移动鼠标仍可环顾，也可用方向键转身。',2.3)
+});
+document.addEventListener('mousemove',e=>{
+ if(menu||mobile||drag||stick||document.pointerLockElement!==world&&e.target!==world)return;
+ const scale=2.03/world.clientHeight;
+ p.yaw+=e.movementX*scale;p.pitch=clamp(p.pitch-e.movementY*scale,-1.16,1.50);dirty=true
+});
 world.addEventListener('pointerdown',e=>{
- if(e.button!==0)return;e.preventDefault();world.setPointerCapture(e.pointerId);
+ if(e.button!==0||menu)return;e.preventDefault();
+ if(e.pointerType==='mouse'&&!mobile){
+   if(document.pointerLockElement===world){interaction();return}
+   if(world.requestPointerLock)world.requestPointerLock()?.catch(()=>{});
+   return
+ }
+ world.setPointerCapture(e.pointerId);
  let info={id:e.pointerId,x:e.clientX,y:e.clientY,swipe:false,start:performance.now()};
  if(e.pointerType==='touch'&&e.clientX<innerWidth/2&&!stick){
  stick=info;$('joy').hidden=false;let r=world.getBoundingClientRect();$('joy').style.left=(e.clientX-r.left-44)+'px';$('joy').style.top=(e.clientY-r.top-44)+'px';$('knob').style.transform='none'
- }else{drag=info;world.style.cursor='grabbing'}
+ }else drag=info
 });
 world.addEventListener('pointermove',e=>{
  if(stick?.id===e.pointerId){
@@ -2630,7 +2795,7 @@ function release(e){
  if(drag?.id===e.pointerId){
  if(!drag.swipe&&performance.now()-drag.start<340){
  if(performance.now()-lastTap<300)hideHUD();lastTap=performance.now()}
- drag=null;world.style.cursor='grab'}
+ drag=null}
  if(stick?.id===e.pointerId){stick=null;$('joy').hidden=true;forward=strafe=0}
 }
 world.addEventListener('pointerup',release);world.addEventListener('pointercancel',release);
@@ -2648,7 +2813,34 @@ function loop(now){
 
 // 旧城区的门牌和里巷
 let rw=0,rd=0,lumens=new Float32Array(12);
-const places=[
+// 新院落接在后街北侧，门洞和院子都是街景的一部分。
+const estates=[
+ {name:'千禧花苑',x:-8,homes:[['wedding','一栋',6,101],['piano','二栋',5,102]]},
+ {name:'铁路家属院',x:1990,homes:[['model','四栋',4,101],['sewing','六栋',5,102]]}
+];
+const courtAt=(x,z)=>z>609&&estates.find(q=>abs(x-q.x)<354);
+// 原有五户保留旧存档编号。街门、地图只通单元门厅，房门按楼层单独生成。
+const units=new Map(),households=new Map();
+let nextStory=0;
+function registerUnit([key,short,floors,original],label,x,z,district){
+ const id='unit-'+key;
+ const unit={id,short,label:label+short,floors,x,z,district,rail:district===11,doors:[]};
+ units.set(id,unit);
+ for(let level=0;level<floors;level++)for(let side=0;side<2;side++){
+   const number=(level+1)*100+1+side,uid=number===original?key:key+'-'+number;
+   const flat={unit,level,side,number,uid,serial:households.size,original:number===original};
+   if(!flat.original){
+     flat.story=nextStory++;
+     flat.layout=(side?1:0)+(level%2?2:0)
+   }
+   households.set(uid,flat);unit.doors.push(flat)
+ }
+ return [id,unit.label,x,z,district]
+}
+const flatsInTown=estates.flatMap((q,i)=>q.homes.map((row,j)=>
+ registerUnit(row,q.name.slice(0,2),q.x+(j?174:-174),1200,i+10)));
+const isFlat=key=>households.has(key)&&key!=='home';
+const destinations=[
  ['ferry','荷花湾渡口',-1003,142,0],
  ['school','河川小学',-430,137,1],
  ['noodle','老周面馆',-93,126,2],
@@ -2658,36 +2850,58 @@ const places=[
  ['market','南门菜场',1018,127,3],
  ['cinema','星光电影院',1435,137,4],
  ['rail','铁路值班室',2095,142,5],
- ['home','三栋二〇一',-566,628,7],
+ registerUnit(['home','三栋',5,201],'职工新村',-566,628,7),
  ['net','新世纪网吧',512,628,8],
- ['post','邮电支局',1600,628,9]
+ ['post','邮电支局',1600,628,9],
+ ...flatsInTown
 ];
-function enter(key){
+const places=destinations.concat([...households.values()].map(({uid,unit,number})=>
+ [uid,unit.short+' · '+number,unit.x,unit.z,unit.district]));
+function enter(key,returning){
  let data=places.find(v=>v[0]===key);if(!data)return;
  closeMenu();p.alt=0;p.sit=null;inside=true;room=key;fly=ate=-99;
  scene();Object.assign(p,{x:rw/2,z:33,yaw:key==="home"?-.38:key==="school"?-.15:key==="market"?.56:key==="store"?-.158:0,pitch:key==="store"?-.062:0});
  if(key==='school'){p.pitch=.095;p.z=55;p.x=974;p.yaw=.025}
+ if(units.has(key)){
+   if(returning)Object.assign(p,{x:returning.side?262:42,z:68,alt:returning.level*unitRise,yaw:returning.side?-1.84:1.84,pitch:0});
+   else Object.assign(p,{x:152,z:28,yaw:-.25,pitch:.07})
+ }
+ if(isFlat(key)){p.yaw=({wedding:-.13,piano:-.39,model:-.05,sewing:.66})[key]??(households.get(key).side?-.12:.12);p.pitch=key==='model'?-.13:0}
  near=null;toast=0;moved=true;status();tone(121,.27,.055);save()
  if(key==='school')say('河川小学　·　中央楼梯上楼　·　M 查看楼层图',3.2)
+ if(units.has(key)&&!returning)say(units.get(key).label+'　·　共 '+units.get(key).floors+' 层　·　沿左梯上楼，在窗前折返',2.8)
 }
 function leave(){
+ const flat=households.get(room);
+ if(flat)return enter(flat.unit.id,flat);
  let [,,x,z]=places.find(v=>v[0]===room);
  closeMenu();p.alt=0;room='';inside=false;p.sit=null;scene();
  let a=z-48;while(!fits(x,a)&&a>8)a-=6;
  Object.assign(p,{x,z:a,yaw:PI,pitch:0});toast=0;near=null;status();save()
 }
 function renderAtlas(){
- const curr=room?places.find(v=>v[0]===room)[4]:inside?6:p.z>195?p.x<0?7:p.x<1140?8:9:district(p.x);
+ const court=courtAt(p.x,p.z);
+ const curr=room?places.find(v=>v[0]===room)[4]:inside?6:court?10+estates.indexOf(court):p.z>195?p.x<0?7:p.x<1140?8:9:district(p.x);
  $('stops').replaceChildren();$('doorList').replaceChildren();
  [...stops.map(s=>s[0]),'汽车站','职工新村','建设中路','邮电支局'].forEach((s,i)=>{
  let e=document.createElement('button');e.innerHTML='<span>'+(i+1)%10+'</span>'+s;e.onclick=()=>travel(i>=7?i+1:i);if(i===curr)e.className='here';$('stops').append(e)});
- for(let [id,name] of places){let e=document.createElement('button');e.textContent=name;if(room===id)e.className='here';e.onclick=()=>enter(id);$('doorList').append(e)}
+ estates.forEach(({x,name},i)=>{
+   const e=document.createElement('button');e.textContent=name;if(curr===10+i)e.className='here';
+   e.onclick=()=>{travel(i?10:8);Object.assign(p,{x,z:418,yaw:0,pitch:.22});near=findSpot();status();save()};
+   $('stops').append(e)
+ });
+ for(let [id,name] of destinations){let e=document.createElement('button');e.textContent=name;if(room===id||households.get(room)?.unit.id===id)e.className='here';e.onclick=()=>enter(id);$('doorList').append(e)}
  onto($('atlas'),()=>{
  seed=88;b(0,0,360,99,'#9d9d7f');b(0,77,360,22,'#496964');
  for(let i=0;i<240;i++)b(ri(0,359),ri(0,71),ri(4,20),ri(3,9),pick(['#6c725e','#76745f','#84816a']));
  for(let x of [36,154,244,322])b(x,21,7,49,'#e6d9ad');
  for(let y of [21,65]){b(0,y,360,8,'#e6d9ad');for(let x=0;x<357;x+=9)b(x,y+4,4,1,'#867c61')}
  let j=0;for(let x of [18,77,152,220,272,333,301,61,174,287]){let y=j<7?50:12;b(x,y,2,15,ink);oval(x,y,9,9,j===curr?'#973b21':'#243c36');label((j+1)%10,x,y,12,cream);j++}
+ estates.forEach(({x},i)=>{
+   const a=R((x+1150)/3430*360);
+   b(a-2,10,4,12,'#e6d9ad');b(a-13,4,26,12,i+10===curr?'#973b21':'#324640');
+   label(i?'铁路':'千禧',a,10,9,cream)
+ });
  let at=room?places.find(v=>v[0]===room).slice(2,4):inside?[1730,116]:[p.x,p.z];
  let u=clamp((at[0]+1150)/3430*360,6,354),v=clamp(68-at[1]*.097,5,75);
  oval(u,v,4,4,cream);oval(u,v,3,3,'#bc361c');label('河  川  江',181,87,11,'#d5ceb0')
@@ -2708,9 +2922,9 @@ function placard(word,w=100,h=24,base='#273934',fg='#dad1af',size=15){
 // 灯下湿地和墙根的阴影。红通道存遮挡，绿、蓝两通道分别存钠灯和日光灯。
 let pavementLights=[];
 function streetShade(){
- const a=surface(1790,436);
+ const a=surface(1790,720);
  onto(a,()=>{
- b(0,0,1790,436,'#ff0000');g.save();g.scale(.5,.5);g.translate(1190,174);
+ b(0,0,1790,720,'#ff0000');g.save();g.scale(.5,.5);g.translate(1190,174);
  g.shadowColor='#000b';g.shadowBlur=6;
  for(let [x,z,u,v] of blocks){b(x,z,u-x,v-z,'#a20000');b(x-1,z-1,u-x+2,v-z+2,'#88000035')}
  g.restore();g.globalCompositeOperation='lighter';
@@ -2719,6 +2933,7 @@ function streetShade(){
  light((x+1190)*.5,(z+174)*.5,r*.5,r*.4,cool?'#0000ff':'#00ff00')}
  g.globalCompositeOperation='source-over';g.globalAlpha=1
  });
+ canopyMap(a,soundTrees,1190,174);
  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,outdoorShade);params();
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,a);gl.activeTexture(gl.TEXTURE0)
@@ -2914,13 +3129,238 @@ function cycles(x,z,n){
  wall(t,x,z,x+w,z,0,41,0,0,w,41,.87);solid(x+4,z-5,w-8,10);
  block(x,6,z-5,w,2,2,3);for(let i=0;i<=n;i++)block(x+7+i*44,0,z-6,2,15,3,6)
 }
+// 两片住宅用不同的砖面、阳台、单元门和院内陈设。
+function buildEstate(q,east){
+ const {x:c,name,homes}=q,{sign,strip}=fittings(104),old=seed;
+ seed=east?85031:25001;
+ const paint=east?'#834e3c':'#c0bba7';
+ function ceramic(w,h){
+   b(0,0,w,h,paint);
+   const dy=east?6:13,dx=east?15:7;
+   for(let v=0;v<h;v+=dy){
+     b(0,v,w,1,east?'#37261c8c':'#473f3733');
+     for(let u=east&&v%12?-7:0;u<w;u+=dx){
+       b(u,v,1,dy,east?'#3f2a23a6':'#756a5f44');
+       b(u+1,v+1,dx-1,dy-1,pick(['#180f1011','#f9e6c510','#43393113','#f2eac815']))
+     }
+   }
+ }
+ const court=art(716,536,()=>{
+   b(0,0,716,536,east?'#695f4d':'#787467');
+   for(let z=0;z<536;z+=east?52:22)for(let x=0;x<716;x+=east?60:42){
+     b(x,z,east?60:42,1,'#2c262470');b(x,z,1,east?52:22,'#2d211b69')
+   }
+   if(east){
+     for(let j=0;j<65;j++)oval(ri(0,716),ri(0,535),ri(8,65),ri(5,21),'#231d1821');
+     for(let j=0;j<6;j++){frame(215,290+j*27,29,28,'#c7c19e99',2);label(j+1,229,304+j*27,14,'#ded2ae95')}
+   }else{
+     for(let u of [300,406])for(let i=0;i<12;i++)b(u,25+i*43,11,41,'#8e4a416e');
+     for(let u of [190,526])for(let r of [59,51,36,29]){oval(u,185,r,r,r===59||r===36?'#88504a':'#898474')}
+   }
+   for(let x of [63,598]){oval(x,333,18,18,'#2f3230');oval(x,333,16,16,'#494b43');for(let j=-9;j<=9;j+=5)b(x+j,323,2,20,'#1b1d1a')}
+   speckle(0,0,716,536,69000,['#21171255','#16140f33','#e6ddbf40'],2)
+ },6);
+ flat(court,c-358,664,716,536,0);
+ const rear=skin(305,202,east?'shed':'tile',0);
+ for(let side of [-1,1]){
+   const l=side<0?c-358:c+64,r=l+294;
+   solid(l,621,294,77);
+   wall(rear,r,698,l,698,0,202);
+   wall(rear,l,632,r,632,0,202);
+   block(l,201,630,294,4,70,1);
+   const u=c+64*side;
+   wall(skin(66,202,east?'brick':'plaster'),u,632,u,698,0,202);
+   let x=c+side*357;
+   const height=east?282:455,material=east?'brick':'tile';
+   wall(skin(504,height,material),x,696,x,1200,0,height);
+   // 从斜向的街口也能看到侧楼山墙，封住临街一端和背后转角。
+   const end=x+side*118;
+   wall(skin(118,height,material),x,696,end,696,0,height);
+   wall(skin(504,height,material),end,696,end,1200,0,height);
+   block(min(x,end)-2,height,694,122,5,510,1);
+   block(x-2,0,694,4,height,5,3);
+   for(let z=707;z<1190;z+=115){
+     block(x-3,0,z,6,east?282:455,3,1);
+     block(x-6,0,z,12,31,6,3)
+   }
+   for(let y of [94,177,260])block(x-5,y,696,10,3,504,13);
+ }
+ // 门楣上的回纹、门房窗口、半开的伸缩门。
+ const gateH=east?99:123;
+ const gate=art(344,55,()=>{
+   if(east){b(0,0,344,55,'#413f39');for(let u=2;u<344;u+=6)b(u,0,2,55,'#544e42')}
+   else{
+     ceramic(344,55);b(0,24,344,27,'#852d24');b(0,21,344,2,'#9a4430');
+     for(let j=1;j<339;j+=19){
+       b(j,28,16,18,'#3d221c');b(j+3,31,13,12,'#ac4632');b(j+3,34,9,6,'#401c18');b(j+7,33,3,5,'#aa4129')
+     }
+   }
+   weathering(344,55,1.3)
+ });
+ block(c-87,gateH,621,174,27,20,east?3:8);
+ streetRoofs.push([c-87,641,174,20,.4,gateH+27,0]);
+ strip(gate,c-87,620.6,174,gateH,27);
+ const title=printedArt(320,66,()=>{
+   for(let [i,word] of Array.from(name).entries()){
+     const x=160+(i-(name.length-1)*.5)*(east?58:75);
+     label(word,x+2,35,56,'#291815','center',true,'KaiTi,SimSun,serif');
+     label(word,x,33,56,east?'#e3c396':'#c73829','center',true,'KaiTi,SimSun,serif')
+   }
+ });
+ strip(title,c-76,619,152,gateH+(east?-2:26),31,1.72);
+ for(let k of [-1,1]){
+   const x=c+(k===1?63:-86);
+   block(x,0,621,23,gateH,22,east?19:8);block(x-2,0,619,27,23,26,1);
+   block(x+5,24,620,13,gateH-24,2,east?4:19);
+   for(let j=26;j<gateH-8;j+=13)block(x+7,j,619.6,9,8,1,12);
+   block(x-1,gateH-3,618,25,5,28,13);
+   for(let i=0;i<(east?5:3);i++){
+     block(c+k*(45+i*4),0,628,2,51,3,6);
+     for(let y of [12,36,48])block(c+k*(45+i*4)-2,y,628,6,2,3,13)
+   }
+ }
+ tube(c,627,gateH-2,42,true);
+ let guard=art(113,142,()=>{
+   ceramic(113,142);b(0,100,113,42,'#375049');b(7,32,99,62,'#242b23');
+   for(let i=0;i<3;i++){
+     b(10+32*i,36,29,54,i===1?'#b19460':'#586459');b(10+32*i,51,30,3,'#252921')
+   }
+   b(63,69,16,21,'#dbceb1');b(64,69,15,5,'#8d3524');b(42,82,12,8,'#423526');
+   b(11,60,24,2,'#e0ce9366');weathering(113,142,.75)
+ });
+ strip(guard,c+86,619,44,0,81);block(c+86,80,606,46,4,46,3);
+ block(c+85,26,613,44,3,8,4);
+ streetNote(c+105,600,'看门房窗口',east?'值班簿上写着，夜里两点过货车，别把孩子的车停在道口。':'茶杯底下压着一叠入伙通知书，首批交房日期是二〇〇〇年元旦。');
+ block(c-(east?177:130),0,623,east?91:44,78,8,east?19:5);
+ if(!east){
+   newsBoard(c-130,614,44,24,39,'职工之家',['厂运动会']);
+   streetNote(c-108,603,'读厂里的布告','厂礼堂周六放露天电影。请各户自带小板凳，下雨顺延。')
+ }
+ const bays=Array.from({length:5},(_,k)=>art(175,110,()=>{
+   b(0,0,175,110,east?'#4c5148':'#b4b7a6');
+   for(let i=0;i<5;i++){
+     let x=3+i*34;
+     b(x,4,31,102,east?'#212824':pick(['#244944','#30534b','#1e403d','#38574c']));
+     if((i+k)%4!==2){
+         b(x+1,6,29,97,pick(east?['#76513b','#474a41','#354040']:['#66a789','#559577','#216953','#337561']));
+       for(let y=0;y<8;y++)b(x+ri(0,28),8,ri(1,3),94,'#17272759')
+     }
+     if(!east){line(x,77,x+29,52,'#c8dfdc34',2);b(x,28,31,3,'#a2ad96')}
+     b(x,4,31,4,'#1829226b');b(x,103,32,3,'#272828')
+   }
+   for(let i=0;i<k;i++){
+     let x=ri(4,153);b(x,92,13,12,'#784333');b(x+2,88,8,5,'#343b2c');
+     for(let a=0;a<7;a++)oval(x+ri(-3,14),ri(70,90),ri(2,6),ri(4,8),pick(['#33402b','#4c5c37','#3c543b']))
+   }
+   if(k===4){b(0,35,175,2,'#24221d');b(32,33,34,38,'#b3a584');b(81,34,28,45,'#41474f')}
+   weathering(175,110,.52)
+ }));
+ const compressor=art(68,42,()=>{
+   b(0,0,68,42,'#b4ad92');frame(1,1,66,40,'#514b42');oval(23,21,17,17,'#292d2c');
+   for(let j=5;j<39;j+=3)b(5,j,36,1,'#919687');
+   b(48,9,15,3,'#793b27');b(48,15,10,2,'#5b675d');weathering(68,42,.44)
+ });
+ for(let j=0;j<2;j++){
+   const m=c+(j?174:-174),levels=homes[j][2],H=levels*90;
+   const body=art(348,H,()=>{
+     ceramic(348,H);b(0,H-29,348,29,east?'#573a2b':'#556058');
+     for(let i=0;i<levels;i++){
+       const y=H-90*(i+1);
+       b(0,y,348,5,'#382e275e');b(0,y+6,348,2,'#ead7b540');
+       for(let u of [9,270])windowBox(u,y+22,67,48,east?'#58635e':'#395950');
+       if(i>0){
+         b(146,y+7,55,78,'#383e36');
+         for(let a=0;a<5;a++)for(let k=0;k<7;k++)b(148+10*a,y+10+10*k,9,9,pick(['#758174','#899081','#47514e','#62685a']))
+       }
+     }
+     for(let i=0;i<66;i++)b(ri(0,347),ri(0,H-24),ri(2,6),ri(16,70),'#24201612');
+     weathering(348,H,1.65)
+   });
+   strip(body,m-174,1200,348,0,H);block(m-174,H,1194,348,6,104,1);
+   const corner=m+(j?174:-174);
+   block(min(corner,c+(j?358:-358)),0,1198,10,H,6,1);
+   for(let edge of [m-174,m+174])wall(skin(96,H,east?'brick':'tile'),edge,1200,edge,1296,0,H);
+   block(m-85,H+4,1201,115,22,16,3);
+   if(east){block(m+72,H+1,1217,2,52,2,0);for(let v=0;v<3;v++)block(m+47+v*8,H+49-v*7,1217,56-v*13,1,1,1)}
+   for(let side of [-1,1]){
+     let x=m+(side<0?-167:48);
+     block(m+side*38,0,1195,3,H,5,6);
+     for(let k=0;k<levels;k++){
+       const y=k*90,depth=east?20:28,v=1199-depth;
+       block(x-3,y+2,v-2,126,5,depth+4,13);block(x-3,y+85,v-3,126,6,depth+4,8);
+       block(x,y+6,v,120,east?14:24,depth,east?19:18);
+       let glass=pick(bays);
+       if(east){
+         strip(glass,x+4,1199,112,y+23,54,.85);
+         block(x,y+34,v,120,2,3,1);
+         for(let a=0;a<120;a+=8)block(x+a,y+19,v,1,16,2,1);
+         const n=(k+2*j+(side<0?0:3))%5;
+         if(n<2)laundry(x+4,v+8,x+116,v+8,y+77,n?5:3);
+         if(n===2){block(x,y+76,v-5,120,3,22,5);block(x,y+64,v-5,120,12,2,5)}
+         if(n===3)for(let a=0;a<3;a++)block(x+9+30*a,y+34,v+3,24,8,11,12)
+       }else{
+         strip(glass,x,v-.2,120,y+30,55,1.13);
+         for(let a of [x,x+120])wall(glass,a,v,a,1200,y+30,55,0,0,35,110,.76);
+         for(let a of [x,x+39,x+79,x+118])block(a,y+29,v-1,2,56,2,18);
+         if((k+j)%3===0)block(x-1,y+77,v-9,122,2,13,7)
+       }
+       if((k+j+side*2)%3!==0){
+         let u=m+(side<0?-67:37);block(u,y+45,1181,29,18,15,7);strip(compressor,u,1180.5,29,y+45,18);
+         block(u-1,y+43,1179,31,2,20,1)
+       }
+     }
+     solid(x,1170,120,31)
+   }
+   block(m-40,76,1163,80,5,39,3);tube(m,1165,75,27);
+   streetRoofs.push([m-40,1202,80,39,.5,81,0]);
+   sign(homes[j][1],m-22,1199,44,82,11,east?'#4e3526':'#27443c','#ded1af',1.37)
+ }
+ // 院子中间留出直通两栋楼的路，东西两侧各有不同的生活痕迹。
+ lamp3(c+87,880,-1);bench(c+192,1009);addTree(c+265,1046,.94,east?2:1);
+ spots.push({id:'seat',x:c+192,z:991,face:PI,title:east?'坐在树下听火车':'坐在树下歇一会儿',range:33});
+ addTree(c-283,777,1,0);cycles(c-317,1128,2);cycles(c+125,747,2);
+ for(let x of [c-318,c+319])block(x,0,710,4,159,4,3);
+ cable(c-318,710,c+319,710,155,36);
+ if(east){
+   for(let x of [c-295,c-79]){
+     block(x,0,977,3,100,3,1);solid(x,977,3,3)
+   }
+   laundry(c-295,976,c-79,976,99,8);
+   block(c-284,0,869,96,28,43,13);solid(c-284,869,96,43);
+   for(let k=0;k<2;k++){let x=c-281+k*48;block(x,28,871,42,2,37,5);block(x+16,30,905,3,23,3,6);block(x+16,51,893,3,2,12,6)}
+   streetNote(c-229,855,'看水池边的刻痕','水龙头下面是两行歪歪扭扭的粉笔字。大白兔换玻璃球，三颗换一个。');
+   for(let j=0;j<7;j++)block(c+98,3+j*4,901,124,4,17,12);
+   solid(c+98,901,124,17);streetNote(c+170,889,'看看旧枕木','木头上全是道钉留下的方孔，缝隙里还粘着细细的煤渣。')
+ }else{
+   for(let x of [c-205,c+231])for(let r of [28,24,20])spin(x,28-r,891,r,r,6,r===20?4:13,1,12);
+   for(let x of [c-205,c+231]){solid(x-25,866,50,50);addTree(x,891,.72,2)}
+   for(let v of [1012,1081])for(let u of [-114,-58])block(c+u,0,v,3,26,3,3);
+   block(c-124,26,1004,80,3,91,5);block(c-124,29,1048,80,8,1,1);solid(c-124,1004,80,91);
+   block(c-88,29,1004,1,.3,91,8);spin(c-66,29,1025,6,6,1,22);block(c-66,29,1016,2,6*.18,6,11);
+   streetNote(c-91,994,'摸摸水泥球台','台面上搁着一只红胶皮球拍。球网用旧纱窗裁成，边角缠了一圈白胶布。');
+   for(let i=0;i<3;i++)block(c+262+i*8,0,788,5,73,5,5);
+   block(c+250,46,789,58,32,5,4);newsBoard(c+249,788,59,45,32,'住户须知',['有线电视','水电费']);
+   solid(c+250,788,58,5)
+ }
+ seed=old
+}
 function districtTwo(){
  seed=93152;courts();
  let {sign,strip,sheet}=fittings(106);
  function doorLamp(x,z,y=75){tube(x,z,y,22);block(x-16,y+2,z-2,32,2,12,3)}
  function stopWall(x,z,w,h,kind,base=0,fn){
- let t=skin(w,h,kind,base,fn);strip(t,x,z,w,0,h);block(x-1,h,z-3,w+2,4,14,3);
- if(z<625){solid(x,z,w,633-z);for(let u of [x,x+w])wall(skin(633-z,h,kind),u,z,u,633,0,h)}
+ let t=skin(w,h,kind,base,fn);strip(t,x,z,w,0,h);
+ // 高低、进深不同的临街房都要收边，尤其是纺织厂三栋东墙。
+ const back=696,old=seed;
+ block(x-1,h,z-3,w+2,4,back-z+4,3);
+ for(let side of [0,1]){
+   const u=x+w*side+(side?-.1:.1);
+   wall(skin(back-z,h,kind,base),u,z,u,back,0,h,0,0,back-z,h,.81);
+   block(u-1,0,z-.3,2,h,3,3)
+ }
+ wall(t,x+w,back,x,back,0,h);
+ seed=old;
+ if(z<625)solid(x,z,w,633-z)
  }
  // 西头是船工房，东头是铁路工务段，矮檐和铁皮顶让巷子透气
  for(let [x,r,h,type] of [[-1174,-892,116,'ferry'],[228,303,239,'family'],[413,517,183,'plaster'],[1844,1900,105,'shed'],[2018,2300,124,'rail']]){
@@ -3024,6 +3464,7 @@ function districtTwo(){
  }
  sign('河川纺织厂职工宿舍',-652,607,170,81,23,'#733629','#e2c898',1.23);
  block(-623,75,590,113,5,39,2);tube(-568,593,74,53);
+ streetRoofs.push([-623,629,113,39,.5,80,0]);
  sign('3 栋',-618,610,30,51,15,'#124357','#e4dfce',1.39);
  let mailbox=art(92,57,()=>{
  b(0,0,92,57,'#2c3831');for(let i=0;i<4;i++)for(let j=0;j<3;j++){
@@ -3042,10 +3483,7 @@ function districtTwo(){
  for(let i=0;i<6;i++)for(let j=0;j<2;j++){let h=ri(14,32);spin(-208+i*10,0,567+10*j,5,5,h,0);for(let k=5;k<h;k+=6)spin(-208+i*10,k,567+10*j,5.2,5.2,1,3)}
  solid(-213,561,61,25);spin(-238,0,540,8,8,16,4);spin(-238,16,540,9,9,3,0);spin(-238,19,540,9,8,9,20);spin(-238,28,540,6,2,4,0);solid(-247,532,18,18);
  streetNote(-238,540,'掀开锅盖','锅里还温着一碗白粥，碗边搁了一只裂纹的瓷勺。');
- stopWall(-138,627,267,234,'family');
- for(let u of [-109,15])block(u,0,617,4,58,4,1);
- newsBoard(-120,615,153,18,69,'职 工 之 家',['有线电视','暑期托管','交换房屋','厂运动会']);cycles(37,593,1);
- bench(-421,526);streetNote(-62,608,'读厂里的布告','厂礼堂周六放露天电影。请各户自带小板凳，下雨顺延。');
+ bench(-421,526);
  // 建设中路的照相馆、寻呼维修和网吧。门面大小随铺子的用途而变
  function stall(x,r,z,h,type,head,bg,extra){
  let w=r-x;
@@ -3070,6 +3508,7 @@ function districtTwo(){
  });
  for(let x of [404,546])tube(x+44,609,68,67,true);
  block(384,70,605,272,4,23,3);
+ streetRoofs.push([384,628,272,23,.5,74,0]);
  let netLight=placard('INTERNET   •   24小时',288,32,'#112133','#7baebc',20);netLight.kind=7;strip(netLight,452,622,121,105,13,.92);
  stall(653,840,610,248,'plaster','飞 达 家 电 修 理','#873922',(w,h)=>{
  for(let j=0;j<60;j+=4)b(5,h-66+j,w-10,2,'#6a6654');
@@ -3094,6 +3533,7 @@ function districtTwo(){
  for(let x of [1295,1397,1488,1538,1650,1711,1790]){
  block(x,0,610,12,231,18,18);block(x-2,0,609,16,27,19,3);block(x+2,30,608,3,196,2,8,.94);solid(x-2,609,16,19)}
  block(1486,76,580,233,6,48,1);block(1483,80,579,239,5,47,8);
+ streetRoofs.push([1483,626,239,47,.5,85,0]);
  for(let x of [1496,1695]){block(x,0,583,12,79,12,18);block(x-2,0,581,16,13,16,5);solid(x-2,581,16,16)}
  sign('河 川 邮 电 支 局',1495,606,209,89,35,'#124934','#e6d7a9',1.35);
  for(let x of [1541,1658])tube(x,585,75,39,true);
@@ -3104,16 +3544,15 @@ function districtTwo(){
  newsBoard(1311,599,98,21,48,'邮 政 编 码',['本市','省内','外省']);solid(1311,599,98,25);
  for(let i=0;i<5;i++){let x=1721+(i%3)*22,z=566+fl(i/3)*23;spin(x,0,z,8,10,24,7);spin(x,24,z,10,3,7,7);spin(x,31,z,3,4,4,4);if(i===1)sign('邮',x-6,z-10,12,10,11,'#b59873','#2f3325')}
  solid(1711,555,66,47);streetNote(1745,551,'读邮袋吊牌','河川发往省城，七月十六日，末班。麻绳上挂着一枚小小的铅封。');
- stopWall(1813,619,305,222,'rail');
  stopWall(2118,628,181,124,'plaster',70,(w,h)=>{doorPainting(w,h,66,h-66,45)});
- sign('铁路家属院',1866,614,173,68,24,'#58422c');for(let u of [1845,1933])block(u,0,607,4,58,4,1);solid(1837,605,107,5);newsBoard(1837,605,107,24,53,'安 全 栏',['道口值班','暑运须知']);
+ for(let u of [1830,1909])block(u,0,607,4,58,4,1);solid(1826,605,88,5);newsBoard(1826,605,88,22,49,'安 全 栏',['道口值班','暑运须知']);
  sign('职 工 浴 室',2144,624,126,74,19,'#385155');
  for(let x of [2168,2233]){spin(x,123,657,10,8,62,17);spin(x,185,657,12,5,7,3)}
- for(let y of [81,92])block(1892,y,539,386,5,6,12);
- for(let x of [1892,2069,2268]){block(x,0,539,6,98,8,1);solid(x,539,6,8)}
+ for(let y of [81,92])block(2094,y,539,184,5,6,12);
+ for(let x of [2094,2268]){block(x,0,539,6,98,8,1);solid(x,539,6,8)}
  for(let [x,z] of [[-1087,474],[-436,513],[-58,345],[363,549],[813,348],[1081,536],[1369,508],[1792,526],[2141,398]])lamp3(x,z,z>470?-1:1);
  for(let x of [-408,80,985,1349,1824,2188])addTree(x,367,.78,1);
- for(let [x,z,u,v,y] of [[-1092,448,-789,523,144],[-808,526,-504,606,127],[-408,605,125,617,145],[128,606,381,596,119],[383,596,842,590,159],[845,593,1292,604,139],[1820,581,2216,577,114]]){
+ for(let [x,z,u,v,y] of [[-1092,448,-789,523,144],[-808,526,-504,606,127],[-408,605,125,617,195],[128,606,381,596,119],[383,596,842,590,159],[845,593,1292,604,139],[1820,581,2216,577,160]]){
  for(let i=0;i<3;i++)cable(x,z+i*4,u,v+i*5,y+i*4,18+i*2);block(x,0,z,4,y+12,4,3);solid(x,z,4,4)
  }
  // IC卡电话亭
@@ -3276,6 +3715,7 @@ sign('荷 花 湾 渡 口',-1087,140,171,80,25,'#345054','#e7d9a7',1.23);doorLam
  streetNote(916,49,'瞧瞧送菜的板车','麻袋边上压着一张过磅单。青菜三十七斤，西红柿二十一斤，收货人还没签字。');
  // 影院。灯泡挑檐，手绘海报和靠墙的自行车位
  block(1276,71,103,327,6,34,3);block(1272,75,99,335,4,38,12);
+ streetRoofs.push([1272,137,335,38,.55,79,0]);
  for(let i=0;i<41;i++)block(1280+i*8,76,98,3,2,2,10,i%9?1.28:.3);
  for(let x of [1335,1437,1540])tube(x,108,70,36);
  let poster=printedArt(112,146,()=>{
@@ -3370,7 +3810,8 @@ sign('荷 花 湾 渡 口',-1087,140,171,80,25,'#345054','#e7d9a7',1.23);doorLam
  for(let x=1623;x<2480;x+=173){
  block(x,65,-277,3,138,4,0);block(x-2,191,-298,6,3,26,0);cable(x,-292,x+173,-292,195,8)
  }
- for(let [id,name,x,z] of places){
+ estates.forEach(buildEstate);
+ for(let [id,name,x,z] of destinations){
 
  if(id!=='school')portal(x,z-4,id==='cinema'?51:36,id);
  spots.push({id:'door',key:id,x,z:z-9,title:'进入'+name,range:57})
@@ -3399,6 +3840,133 @@ const dcolor=({store:'#365344',net:'#364453',cinema:'#632e26',ferry:'#2a4b4e',sc
  solid(a-2,z-22,12,23)
 }
 
+// 住宅的楼道和双跑楼梯共用一个连续空间，进住户后才加载这一户的家具。
+function unitHall(unit){
+ const {rail,short,floors,doors}=unit,old=seed;
+ const mill=short==='三栋',age=mill?2:rail?1:0;
+ seed=622+unit.x+floors;
+ rw=304;rd=280;spots=[];
+ const plaster=['#c9c8ac','#bbb59c','#b6ad94'][age],paint=['#43716a','#4b6470','#5f744e'][age];
+ const landing=art(150,108,()=>{
+   b(0,0,150,108,plaster);b(0,63,150,45,paint);b(0,61,150,3,'#35473d');b(0,100,150,8,'#353733');
+   for(let n=0;n<24;n++)b(ri(0,149),ri(4,89),ri(1,5),ri(5,21),'#36231313');
+   weathering(150,108,1.16)
+ });
+ const terrazzo=art(150,109,()=>{
+   b(0,0,150,109,rail?'#807f73':'#969483');
+   for(let j=0;j<150;j+=37)b(j,0,1,109,'#605e53');
+   for(let j=0;j<109;j+=36)b(0,j,150,1,'#696555');
+   speckle(0,0,150,109,3000,['#fffadc4d','#37312b77','#f6e8c239'])
+ },6);
+ const glass=art(152,100,()=>{
+   b(0,0,152,100,'#c0dbd9');
+   for(let i=0;i<4;i++){
+     let x=i*44-7,y=ri(17,41);
+     b(x,y,42,90,rail?'#90614a':'#9a9d8c');
+     for(let j=0;j<3;j++)for(let v=y+6;v<97;v+=15)b(x+4+j*13,v,8,9,pick(['#445153','#344744','#636855']))
+   }
+   wire(0,36,152,15,17,'#434b49');
+   for(let x of [0,38,74,112,148])b(x,0,4,100,'#364847');
+   for(let y of [0,27,95])b(0,y,152,5,'#344240');
+   for(let x=9;x<150;x+=17)line(x,0,x-37,99,'#d1e7dd3a',2)
+ },10);
+ const tubeMat=art(45,5,()=>b(0,0,45,5,'#fff8ce'),7);
+ const meters=art(110,57,()=>{
+   b(0,0,110,57,'#4d5146');for(let i=0;i<4;i++){
+     const u=i*27+3;b(u,4,22,34,'#242923');b(u+2,10,18,14,'#727468');b(u+4,12,14,4,'#222620');b(u+5,43,11,7,'#c2b599')
+   }
+   weathering(110,57)
+ });
+ function doorFace(number,style){
+   return printedArt(94,145,()=>{
+     const col=number?['#803e2c','#566455','#674134','#43575c','#784d2b'][style]:'#335a58';
+     b(0,0,94,145,'#28251e');b(5,5,84,140,col);
+     for(let k of [0,1]){
+       const h=k?52:67,y=k?82:10;
+       frame(10,y,74,h,'#311f1d',3);frame(14,y+4,66,h-8,'#ffffff33',2)
+     }
+     if(!number||style===1||style===3){
+       b(16,17,62,53,'#263734');b(18,19,58,47,'#60817a');
+       for(let u=22;u<80;u+=9)b(u,16,2,54,'#1c2421');b(16,43,60,3,'#1c2421')
+     }
+     if(number){
+       b(22,9,50,23,'#132f38');frame(24,11,46,19,'#c5bf94');
+       label(String(number),47,20,16,'#fcedc1');oval(47,60,2,2,'#211615');
+       if(style===0||style===4){poly('#a21f18',47,34,69,56,47,78,25,56);label('福',47,56,21,'#ffd77b')}
+     }
+     b(72,76,7,21,'#302b26');b(66,79,12,4,'#e5bf7a');b(9,139,77,3,'#1c2725');weathering(94,145,.76)
+   })
+ }
+ for(let level=0;level<floors;level++){
+   const y=unitRise*level,last=level===floors-1;
+   // 过道两端各有一户，住户的信箱、电表和杂物留在门外。
+   block(0,y-6,0,304,6,104,3);flat(terrazzo,0,0,152,104,y+.1);flat(terrazzo,152,0,152,104,y+.1);
+   for(let x of [0,152])wall(landing,x+152,0,x,0,y,108);
+   for(let x of [0,304])wall(landing,x,0,x,104,y,108);
+   for(let x of [92,212])wall(landing,x,104,x,280,y,108);
+   wall(landing,92,280,212,280,y,108);
+   for(let side=0;side<2;side++){
+     const u=side?212:0,x=side?262:42,flatInfo=doors[level*2+side];
+     wall(landing,u,104,u+92,104,y,108);
+     const style=(flatInfo.serial*3+level+age)%5;
+     block(x-26,y,101,52,81,3,12);wall(doorFace(flatInfo.number,style),x-24,100.6,x+24,100.6,y,79);
+     block(x+14,y+37,98,2,9,3,14);block(x-23,y+.3,83,46,1,17,style%2?5:11);
+     block(x-17,y+1.3,85,34,.25,1,13);block(x-17,y+1.3,97,34,.25,1,13);
+     spots.push({id:'door',key:flatInfo.uid,title:'进入 '+flatInfo.number+' 室',x,z:99,level,range:47});
+     if((level+side+age)%2){
+       block(x-19,y,3,38,27,18,12);
+       for(let j of [4,16]){block(x-17,y+j,20,34,10,2,4);block(x-4,y+j+6,22,8,1,1,14)}
+       spin(x-7,y+27,12,4,7,9,16);for(let i=-2;i<=2;i++)spin(x-7+i*2,y+35,13,3,1,10+(i%2)*5,5)
+     }else{
+       for(let j=0;j<3;j++){block(x-16+12*j,y+54,1,1,47,2,1);block(x-14+12*j,y+54,1,1,47,2,6)}
+       wall(meters,x+20,4,x-20,4,y+43,21);
+       for(let j=0;j<2;j++)block(x-15+j*17,y,7,16,17+j*6,14,j?7:4)
+     }
+   }
+   for(let z of [53,250]){
+     const a=y+(z===53?98:151);
+     if(last&&z===250)continue;
+     block(133,a,z-4,38,3,8,3);flat(tubeMat,136,z-2,32,4,a-.2,1.16);
+     wall(tubeMat,136,z-4.2,168,z-4.2,a,2,0,0,45,5,1.1)
+   }
+   if(!level){
+     wall(doorFace(0,0),180,1,124,1,0,82);
+     spots.push({id:'out',title:mill?'回到职工新村':'回到院里',x:152,z:2,level,range:46});
+     block(152,0,104,60,101,3,3);
+     wall(landing,152,103.5,212,103.5,0,101);
+     wall(meters,162,102,202,102,43,22)
+   }else{
+     wall(glass,199,1,105,1,y+29,60,0,0,152,100,1.18);block(102,y+27,0,100,3,7,8);
+     for(let i=0;i<3;i++)block(105,y+23+i*9,6,94,1.5,2,1)
+   }
+   const plaque=placard((level+1)+' 楼',74,45,rail?'#593729':'#124443','#ffe8a9',26);
+   wall(plaque,68,101,89,101,y+57,14,0,0,74,45,1.5);
+   if(last){
+     block(92,y,103,60,104,2,3);wall(landing,92,102.6,152,102.6,y,104);
+     wall(glass,99,102,145,102,y+36,46);
+     block(0,y+102,0,304,6,105,1);block(92,y+102,104,120,6,176,1);continue
+   }
+   // 每跑十二级，窗前的半层平台可横向行走。
+   const half=y+54;
+   block(92,half-7,224,120,7,56,3);flat(terrazzo,92,224,120,56,half+.1);
+   wall(glass,104,279,200,279,half+23,65,0,0,152,100,1.25);
+   block(101,half+21,273,102,3,7,8);
+   for(let i=0;i<3;i++)block(102,half+24+i*9,275,100,1,2,1);
+   for(let run=0;run<2;run++){
+     const x=run?153:92,edge=run?155:149;
+     for(let j=0;j<12;j++){
+       const a=y+(run?24-j:j+1)*4.5,z=104+j*10;
+       block(x,a-10,z,59,10,10,13,.91);block(x,a-1,z,59,1,10,6);
+       block(x,a-.4,z+(run?8:0),59,.5,2,7);
+       block(edge,a,z+4,1.3,29,1.4,1);
+       const next=a+(run?-4.5:4.5);
+       face([edge,a+26,z],[edge,a+30,z],[edge,next+30,z+10],[edge,next+26,z+10],12);
+       face([edge,a+30,z],[edge+2,a+30,z],[edge+2,next+30,z+10],[edge,next+30,z+10],4)
+     }
+   }
+ }
+ seed=old
+}
 // 老建筑内部
 
 // 平面尺寸、墙高、墙漆、墙裙、地面和四个局部光源
@@ -3414,10 +3982,77 @@ const plans={
  cinema:[396,530,168,'#86584a','#4f2623','#674339',[[194,77],[197,508],[52,154],[351,266]]],
  net:[377,447,102,'#7c8585','#24343a','#4a4c49',[[169,116],[249,356],[47,75],[331,166]]],
  hair:[316,343,103,'#b6a89a','#486f6d','#b8b4a5',[[235,138],[90,278],[60,83],[125,192]]],
- home:[325,396,97,'#b6a58a','#644632','#886143',[[75,107],[257,344],[214,134],[64,296]]]
+ home:[325,396,97,'#b6a58a','#644632','#886143',[[75,107],[257,344],[214,134],[64,296]]],
+ wedding:[390,370,103,'#d5b79b','#895241','#b18562',[[250,101],[314,302],[178,167],[76,291]]],
+ piano:[368,430,108,'#c3c2a0','#435553','#895d41',[[108,101],[260,279],[157,172],[72,357]]],
+ model:[330,387,98,'#b3ac8f','#2c5249','#928b76',[[180,110],[191,311],[115,133],[52,327]]],
+ sewing:[415,350,96,'#c1ad95','#6d473b','#86765d',[[308,107],[135,247],[337,156],[66,130]]]
 };
+// 按楼栋和门牌排序。每家留一件能看出住户日常的小东西。
+const memories=[
+ // 千禧花苑一栋
+ [1,'看鱼缸','红鲤鱼后面有座歪斜的小桥。粘桥墩的玻璃胶还没干透。'],
+ [4,'打开电脑','拨号声响了半天。电脑旁的纸条写着，九点以后上网便宜。'],
+ [5,'翻茶叶罐','罐子上贴着一张黄山的长途车票，车票背面抄着泡茶的水温。'],
+ [11,'翻素描本','从窗台画到对面楼顶，同一件蓝衬衫画了四页。'],
+ [2,'打开收音机','调频旋钮旁，红漆点出了一家评书电台的位置。'],
+ [3,'看水仙','瓷盘底下垫着一份去年的晚报，新根已经缠住了石子。'],
+ [6,'看相机','皮套里塞着两张全家福，背面写着新房交钥匙那天的日期。'],
+ [13,'看玩具','积木搭出了一座小城，门口的红色积木和楼下的大门很像。'],
+ [0,'翻地图册','从河川到海边的公路被铅笔描了一遍，沿途画了四家旅馆。'],
+ [7,'看棋局','一边剩一只车，另一边剩一匹马。棋谱最后写着，吃完饭接着走。'],
+ [8,'转动唱盘','封套已经磨白，里面夹着两张工人文化宫的舞会票。'],
+ // 千禧花苑二栋
+ [10,'看钟表零件','放大镜旁边的小铁盒里，六只发条各用火柴棍隔开。'],
+ [0,'翻旧字典','每隔几十页就压着一片不同的叶子，最早一片写着一九八八。'],
+ [12,'看玻璃罐','糖渍青梅的盖子上写着，开学再吃。'],
+ [9,'拿起电话','旁边是少年宫的报名电话，钢琴课那行被打了个钩。'],
+ [1,'看水草缸','小虾藏在陶罐底下。玻璃上用吸盘固定着一支温度计。'],
+ [11,'看毛笔字','米字格里写满了大小不一的「永」字，最小的一个被老师圈红。'],
+ [4,'打开电脑','屏幕旁贴着一张软盘目录，从五笔字根到小学奥数。'],
+ [5,'掀开茶盅','茉莉花浮在水面。靠窗那一只杯子，杯沿有道细小的裂纹。'],
+ [3,'看花盆','铁丝顺着墙一直牵到窗外，顶楼种的牵牛花已经爬上去了。'],
+ // 铁路四栋
+ [2,'拧开收音机','电池盖缠了两道绝缘胶带，边上放着昨夜的交班条。'],
+ [7,'看棋谱','铁路工会象棋赛的号码布压在棋盘下面，只露出一个七字。'],
+ [6,'翻底片袋','一整卷都是同一个道口。从蒸汽机车拍到换上内燃机。'],
+ [10,'看检修台','布包上绣着机务段三个字，一颗螺帽正好压住工具清单。'],
+ [0,'翻运行图','蓝线在山里绕了一圈。隧道口用钢笔写了两个字，老家。'],
+ [13,'摆弄积木','木头车厢编号从一排到九，末尾缺的那节被拿去学校了。'],
+ [9,'拿起电话','长途区号本里夹着站台票，日期正好是去年的除夕。'],
+ // 铁路六栋
+ [12,'看腌菜坛','坛沿上有一层细盐，旁边整整齐齐排着带去值夜班的小瓶。'],
+ [3,'看君子兰','花盆背后挤着个缺口的搪瓷杯，杯身印着安全行车一千天。'],
+ [8,'转动唱盘','唱片内圈写着广播站，纸套上还有一行蓝铅笔写的小字。'],
+ [11,'看水彩画','纸上的铁路桥刷成了红色，桥洞下停着卖西瓜的木船。'],
+ [5,'看茶盘','杯子上各写一个姓，旁边的值班表已经排到下个月。'],
+ [10,'看零件盒','最小的抽屉里躺着三只铜哨子，还有半截磨短的红铅笔。'],
+ [4,'打开电脑','显示器上贴着货场代码，旁边是一叠有粉红色复写联的运单。'],
+ [1,'看小鱼','水面浮着几片浮萍，玻璃缸底铺满了江滩上捡的石头。'],
+ [7,'看残局','隔壁退休的扳道工写了一张纸条，明早六点，楼下再战。'],
+ // 纺织厂三栋
+ [9,'拿起电话','听筒边夹着一张传呼单。找二楼的阿姨接电话，晚上八点。'],
+ [5,'看看茶具','两只搪瓷杯是一对，杯底都印着棉纺厂建厂二十周年。'],
+ [2,'打开收音机','窗前那根细铜丝绕了三圈，收音机刚好能收到江对岸的台。'],
+ [11,'看花样图','方格纸上的红蓝线交替穿过，边角写着织布车间二组。'],
+ [13,'看木头玩具','一架用废线轴拼起来的小飞机。两个轮子是大衣扣子。'],
+ [3,'看吊兰','孩子在每个花盆里都插了一根冰棍棒，上面写着浇水日期。'],
+ [12,'看瓶瓶罐罐','麦乳精的瓶子里装满了纽扣，按红白黑分了三罐。'],
+ [6,'看旧相机','布套里有一张冲印单，车间春游合照，加印二十六张。'],
+ [8,'转动唱盘','黑胶唱片的封套是手缝的碎花布，针脚从边角绕到背后。']
+];
+function familyPlan(flat){
+ const i=flat.story,k=flat.layout;
+ const w=380+(i%3)*10,d=364+(i%5)*6;
+ const wall=['#d9c7aa','#c5c6ad','#ddbd9b','#b7c6bf','#d0bcb2','#cbc4a2'][i%6];
+ const base=['#607766','#8b5745','#496468','#747054','#754945'][i%5];
+ const floor=['#a48561','#938b79','#a79d82','#966543','#b79d77','#8a766c','#857e70'][i%7];
+ return [w,d,101,wall,base,floor,[[w*.48,86],[k%2?w-94:92,d-85],[k%2?100:w-100,145],[k%2?78:w-78,d-96]]]
+}
 let partitions=[];
 const switches=Object.create(null);
+let modelStart=0,modelPhase=0;
+function modelOffset(){return 30*sin(modelPhase+(switches.miniLine?(time-modelStart)*.86:0))}
 function bakeContacts(){
  if(!inside)return streetShade();
  const size=room?384:1,ao=surface(size,size);
@@ -3513,7 +4148,9 @@ function fittings(h){
 
 function interior(){
  const key=room,school=key==='school',movie=key==='cinema',home=key==='home',market=key==='market';
- const config=plans[key];
+ const family=households.get(key),extra=family&&!family.original;
+ const apartment=isFlat(key),wood=home||key==='piano'||key==='wedding'||extra&&family.story%3===0;
+ const config=extra?familyPlan(family):plans[key];
  let [w,d,h,pale,skirt,tile,pos]=config;
  rw=w;rd=d;spots=[];seed=230+(places.findIndex(v=>v[0]===key)+1)*499;
  const c=w/2;
@@ -3525,15 +4162,15 @@ function interior(){
  if(key==='net')for(let i=0;i<3;i++)b(0,77-i*4,232,2,'#51727e');
  if(key==='tape')for(let x=0;x<232;x+=18)b(x,5,3,130,'#32212a50');
  if(key==='ferry'||key==='rail')for(let i=0;i<230;i+=14)b(i,84,1,55,'#130f115e');
- if(home||movie)for(let x=0;x<232;x+=8)b(x,6,1,130,'#1c151325');
+ if(wood||movie)for(let x=0;x<232;x+=8)b(x,6,1,130,'#1c151325');
  if(market||key==='hair'||key==='noodle')for(let x=0;x<236;x+=13){b(x,5,1,127,'#383a3066');b(0,x,232,1,'#30372970')}
  for(let j=0;j<170;j++){let x=ri(0,230),y=pick([ri(1,18),ri(94,140)]);oval(x,y,ri(1,6),ri(1,3),'#211c1927')}
  weathering(232,142,1.3)});
  let floor=art(253,253,()=>{
  b(0,0,253,253,tile);
- for(let j=0;j<253;j+=home?9:28){b(0,j,253,1,'#372b2291');b(0,j+1,253,1,'#d5d0ac39');
- for(let x=home?ri(0,60):0;x<253;x+=home?82:28){
- b(x,j,1,home?9:28,'#3d392c87');if(!home)b(x+1,j+1,26,26,pick(['#665c4619','#c6b69616','#19252328']))}}
+ for(let j=0;j<253;j+=wood?9:28){b(0,j,253,1,'#372b2291');b(0,j+1,253,1,'#d5d0ac39');
+ for(let x=wood?ri(0,60):0;x<253;x+=wood?82:28){
+ b(x,j,1,wood?9:28,'#3d392c87');if(!wood)b(x+1,j+1,26,26,pick(['#665c4619','#c6b69616','#19252328']))}}
  if(key==='hair'||key==='noodle')for(let x=0;x<252;x+=28)for(let y=0;y<252;y+=28){
  if(key==='hair'&&((x+y)/28)%2===0)b(x,y,28,28,'#262d2cb0');
  if(key==='noodle'){b(x+11,y+11,6,6,'#733a29');frame(x+3,y+3,22,22,'#8a754c88')}}
@@ -3580,7 +4217,7 @@ function interior(){
   lumens=new Float32Array(pos.flatMap(([x,z],i)=>[x,i===2?49:i===1&&movie?87:min(h-18,89),z]));
  for(let i=0;i<(movie?1:2);i++){
  let [x,z]=pos[i],y=min(h-12,99);
- if(['noodle','tape','home','ferry'].includes(key)&&i===0){roundLamp(x,z,y);continue}
+ if((['noodle','tape','home','ferry'].includes(key)||apartment)&&i===0){roundLamp(x,z,y);continue}
  for(let j of [-19,19])block(x+j,y,z,1,h-y,1,0);
  block(x-25,y,z-4,50,3,8,0);flat(lightBox,x-23,z-2,46,4,y-.25,1.32);
  panel(lightBox,x,z-3,44,y-1,1,1.2)
@@ -3593,16 +4230,16 @@ function interior(){
  wall(wallMat,min(x+161,w),0,x,0,0,h)}
  for(let z=0;z<d;z+=151){
  wall(wallMat,0,z,0,min(z+151,d),0,h);wall(wallMat,w,min(z+151,d),w,z,0,h);
- if(!['cinema','tape','net','rail'].includes(key)&&z+39<d){
+ if(!['cinema','tape','net','rail'].includes(key)&&z+39<d&&(!apartment||z===151)){
  wall(pane,1,z+21,1,min(d-2,z+93),32,50,0,0,88,65,.68);
  if(z+21<d)block(0,30,z+18,6,2,min(78,d-z-18),2)}
  block(0,h-7,z,w,7,6,1)}
  wall(innerDoor,c+22,1,c-22,1,0,72);
- if(!['home','hair','rail'].includes(key)){
+ if(!apartment&&!['home','hair','rail'].includes(key)){
    let out=placard('出  口',48,17,'#194828','#c4d491',12);out.kind=7;
    wall(out,c+12,2,c-12,2,73,9)
  }
- note(c,12,'回到街上','','out');
+ note(c,12,households.has(key)?'回到楼道':'回到街上','','out');
  }
  let rackArt=art(112,107,()=>{
  b(0,0,112,107,'#241e18');for(let j=2;j<103;j+=20){
@@ -3762,15 +4399,472 @@ function interior(){
  block(x+4,y+1,z,1,5,1,col);for(let v of [1,5])block(x+3,y+v,z,2,1,1,col);
  block(x-1,y+2,z-3.6,2,3,.4,22)
  }
- if(school){
+ if(apartment){
+   // 共用的家用器具按户型摆放。隔墙的缺口即门，留出门框和过梁。
+   const rail=key==='model',tailor=key==='sewing',music=key==='piano',bride=key==='wedding';
+   const paletteCloth=['#873c38','#39514d','#956e43','#535772'];
+   function across(z,x1,x2,a=0,r=w){
+     if(x1>a)divider(a,z,x1-a,5);if(x2<r)divider(x2,z,r-x2,5);
+     for(let x of [x1-2,x2-1])block(x,0,z-1,3,76,7,12);
+     block(x1,75,z,x2-x1,h-75,5,2);block(x1-2,73,z-1,x2-x1+4,3,7,4)
+   }
+   function along(x,z1,z2,a=0,r=d){
+     if(z1>a)divider(x,a,5,z1-a);if(z2<r)divider(x,z2,5,r-z2);
+     for(let z of [z1-2,z2-1])block(x-1,0,z,7,76,3,12);
+     block(x,75,z1,5,h-75,z2-z1,3);block(x-1,73,z1-2,7,3,z2-z1+4,4)
+   }
+   function cloth(x,z,y,a,len,k){
+     let t=art(116,90,()=>{
+       b(0,0,116,90,paletteCloth[k]);frame(3,3,110,84,'#d9b376',2);frame(8,8,100,74,'#c4a372');
+       for(let v=14;v<80;v+=12)for(let u=16;u<108;u+=12){
+         if(k===0){oval(u,v,4,2,'#d79b71');oval(u,v,2,4,'#be865b');dot(u,v,'#f1cb82')}
+         else if(k===1){b(u-3,v-4,6,1,'#d7bc7c');b(u,v-7,1,7,'#d7bc7c')}
+         else if(k===2){b(u,v-5,2,12,'#38281966');b(u-4,v+4,12,1,'#523d2e')}
+         else frame(u,v-1,6,6,'#cebc9a')
+       }
+       speckle(0,0,116,90,1555,['#1c130e46','#e0d3af25'])
+     });
+     flat(t,x,z,a,len,y)
+   }
+   function bed(x,z,a,k){
+     slab(x,z,a,93,12,12);block(x,11,z+89,a,25,4,4);block(x+1,14,z+1,a-2,5,88,8);
+     for(let i=0;i<(a>68?2:1);i++){
+       let u=x+7+i*39;block(u,19,z+69,32,5,15,9);block(u+2,24,z+71,28,1,11,8)
+     }
+     block(x,19,z+2,a,5,63,[19,5,7,2][k]);cloth(x,z+2,24.15,a,63,k);
+     block(x,24,z+60,a,2,6,8)
+   }
+   function cupboardAt(x,z,a){
+     box(x,z,a,26,77,12);block(x-1,77,z-1,a+2,3,28,4);
+     for(let i=0;i<2;i++){
+       const v=x+1+i*a/2;
+       block(v,4,z-.7,a/2-2,70,1,4);block(v+3,13,z-1,a/2-8,54,.5,11);
+       block(v+(i?4:a/2-6),29,z-2,1,9,1,14)
+     }
+     block(x+4,80,z+3,26,9,19,7);block(x+13,80,z+2,4,9,20,12)
+   }
+   function windowAt(x,z,a,k){
+     const open=switches[key+'View'],glass=art(210,108,()=>{
+       b(0,0,210,108,'#b9c8b7');
+       for(let j=0;j<4;j++){
+         let y=ri(11,44)+family.level*9;b(j*57-8,y,54,112,family.unit.rail?'#89594a':'#828e81');
+         for(let u=0;u<3;u++)for(let v=0;v<5;v++)b(1+j*57+u*15,y+6+v*14,9,9,pick(['#405451','#3b4c48','#586756']))
+       }
+       for(let i=0;i<56;i++)oval(ri(1,210),ri(64,112)+family.level*8,ri(8,22),ri(5,17),pick(['#3a5139','#566a43','#344434']));
+       wire(0,34,210,15,21,'#2b3234',2);
+       if(rail){
+         b(66,16,4,72,'#372d26');b(61,10,14,25,'#282426');oval(68,18,4,4,'#cd4932')
+       }else if(music){
+         for(let i=0;i<4;i++){b(114+i*9,6,1,35+i*4,'#454236');b(113+i*9,30,3,18+i*4,'#ccb371')}
+       }else{
+         for(let i=0;i<3;i++){
+           let u=60+i*29,v=44-i*3,col=tailor?['#615377','#9e4a3c','#c88c57'][i]:'#ddd9bd';
+           b(u,v,21,tailor?32:11,col);if(!tailor)b(u+4,v,13,24,col)
+         }
+       }
+       for(let u of [0,51,103,155,205])b(u,0,5,108,'#36443b');
+       for(let y of [0,31,103])b(0,y,210,5,'#35443b');
+       weathering(210,108,.76)
+     },10);
+     strip(glass,x,z-1.5,a,31,54,1.2);block(x-3,29,z-5,a+6,2,6,18);
+     block(x-4,87,z-5,a+8,2,2,12);
+     let curtain=art(46,103,()=>{
+       b(0,0,46,103,paletteCloth[k]);
+       for(let u=2;u<46;u+=6){b(u,0,3,103,'#201b1d68');b(u-2,0,1,103,'#ead4bb40')}
+       for(let y of [8,94,97])b(0,y,46,1,'#d3ad7188')
+     });
+     let len=open?8:a*.27,hem=bride||rail?33:20;
+     strip(curtain,x-2,z-4,len,hem,88-hem);strip(curtain,x+a+2-len,z-4,len,hem,88-hem);
+     const view=extra&&family.level>2?'越过对面屋顶的天线，可以望到远处的山。':bride||extra?'窗前晾着刚洗过的白衬衣。':music?'窗框上还挂着小学毕业那年做的风铃。':rail?'从这扇窗就能看见道口的信号灯。':'晾衣绳上搭着几块刚染好的布。';
+     const pull=extra&&family.layout<2?(family.layout?x+a-6:x+6):x+a/2;
+     action(pull,z-10,key+'View','拉开窗帘','拢起窗帘',view,'光线隔着布纹落进屋里。')
+   }
+   function kitchen(x,z,a,gas){
+     const tileWall=art(243,96,()=>{
+       b(0,0,243,96,gas?'#c6bda8':'#85a49d');
+       for(let u=0;u<243;u+=18)for(let v=0;v<96;v+=18)frame(u,v,18,18,'#39362e66');
+       for(let i=0;i<119;i++)b(ri(130,239),ri(23,91),ri(1,6),ri(2,11),'#7f491c22');
+       weathering(243,96)
+     });
+     strip(tileWall,x,z-1,a,4,76);
+     slab(x,z-33,a,31,26,gas?6:4);
+     for(let i=2;i<a-26;i+=29){block(x+i,4,z-33.4,27,20,1,gas?23:11);block(x+i+10,20,z-34,8,1,1,1)}
+     sink(x+3,28,z-27,36);
+     let u=x+a-52;block(u,28,z-29,45,5,24,gas?0:20);
+     spin(u+10,33,z-17,9,8,2,1);spin(u+10,35,z-17,6,11,6,0);block(u+9,39,z-30,2,2,14,1);
+     kettle(u+32,33,z-17);block(u-5,69,z-32,53,6,31,gas?6:4);block(u+12,75,z-18,18,h-75,13,1);
+     if(!bride){
+       block(x+2,57,z-13,61,2,11,12);for(let j=0;j<5;j++)bottle(x+9+j*11,59,z-8,[5,19,16,5,12][j],.85+j*.06)
+     }
+     for(let j=0;j<4;j++)plate(x+50,28+j*2,z-14,7);
+     if(!rail&&a>=135){block(x+66,28,z-24,13,1,18,11);block(x+68,29,z-21,6,2,8,8)}
+     if(music){
+       sheet(x+6,z-2,48,74,22,'练琴表',['周一到周五　饭后半小时']);
+       note(x+22,z-42,'看练琴表','周六那一格，铅笔写的「考级」被一颗金星贴住了。')
+     }else if(rail){
+       block(x+59,28,z-18,21,8,13,6);block(x+58,36,z-19,23,2,15,8);block(x+68,37,z-20,2,2,17,1);
+       note(x+67,z-42,'打开铝饭盒','饭盒里装着一小包榨菜，盖子上用钉子刻了个「段」字。')
+     }else if(tailor){
+       note(u+22,z-42,'掀开壶盖','壶盖上缠了一圈碎花布，针脚细得几乎看不见。')
+     }else note(u+22,z-42,'掀开壶盖','壶底剩一点凉水，壶嘴上套着半截白胶管。')
+   }
+   function wash(x,z,a,len){
+     let tileMat=art(105,90,()=>{
+       b(0,0,105,90,rail||tailor?'#6e9084':'#92a0a3');
+       for(let u=0;u<105;u+=11)for(let v=0;v<90;v+=11)frame(u,v,11,11,'#33393859');
+       weathering(105,90)
+     });
+     flat(tileMat,x,z,a,len,.16);strip(tileMat,x,z+len-1,a,0,70);
+     const rear=z+len-1;
+     box(x+3,rear-25,29,24,26,23);sink(x+2,26,rear-24,31);
+     block(x+4,43,rear-2,26,26,2,1);block(x+6,45,rear-2.3,22,22,.6,6);
+     block(x+a-28,1,rear-35,20,2,31,8);block(x+a-25,3,rear-32,14,1,25,0);
+     block(x+a-26,51,rear-9,16,12,9,8);block(x+a-19,4,rear-5,2,47,2,6);
+     spin(x+12,0,z+21,7,9,12,5);spin(x+12,12,z+21,8,8,1,0);
+     block(x+a-3,46,z+11,2,2,21,13);block(x+a-4,26,z+12,2,21,14,rail?13:9)
+   }
+   function photoFrame(x,z,a,y,txt,bg){
+     const portrait=printedArt(134,96,()=>{
+       b(0,0,134,96,bg);frame(2,2,130,92,'#452925',5);frame(6,6,122,84,'#d0ab70',2);
+       if(bride){
+         poly('#e4ddc1',38,71,43,20,54,17,65,24,71,71);oval(51,35,13,15,'#2c2120');oval(52,37,9,11,'#d2a375');
+         oval(83,32,13,16,'#2d2420');oval(83,36,10,11,'#bf9271');oval(83,67,23,21,'#242225');
+         poly('#ded7c0',73,49,91,49,82,68);oval(51,67,24,22,'#dfd2b7');oval(65,62,9,9,'#9d2a1d');
+       }else{
+         oval(88,25,14,14,'#ccae75');poly('#2e413e',8,62,38,24,84,58,116,36,126,54,126,74,8,74);
+         for(let j=0;j<10;j++)b(8,58+2*j,117,1,'#a69362')
+       }
+       b(8,73,118,15,'#efe0b7');label(txt,67,81,10,'#5e3423')
+     });
+     strip(portrait,x,z,a,y,a*.72,1.18)
+   }
+   if(extra){
+     const {story:i,layout:k,level,unit}=family;
+     const [type,title,memory]=memories[i],tone=[19,5,23,11,7,16][(i+level)%6];
+     const pattern=(i+unit.floors)%4,right=k===1||k===2;
+     const work=k<2?(right?w-202:102):(right?207:w-307);
+     const bedX=k===0||k===3?w-73:9,windowX=k===0?w-94:14;
+     // 两种通间和两种带前卧的套间，厨卫、饭厅和窗户随之换位。
+     if(k<2){
+       const a=k===0?178:106,b=a+96;
+       across(205,k?23:35,k?77:88,0,a);
+       across(205,a+21,a+74,a,b);
+       across(205,k?w-88:w-81,k?w-35:w-25,b,w);
+       divider(a,210,5,d-210);divider(b,210,5,d-210);
+       wash(a+5,210,91,d-211);
+       kitchen(k?b+12:7,d-1,k?w-b-20:162,!unit.rail);
+       const table=k?b+18:101;
+       desk(table,249,53,39);plate(table+27,25,268);enamel(table+8,25,272);stool(table+27,230);
+       if(i%2)jar(table+44,25,257,5,16);else kettle(table+42,25,273);
+       bed(bedX,d-101,64,pattern);windowAt(windowX,d-1,82,pattern);
+       const chest=k?82:w-98;
+       slab(chest,d-30,18,25,17,12);enamel(chest+8,19,d-17);
+       const seatX=k?17:w-62;
+       if(i%3===0)rack(seatX,91,44,76);else cupboardAt(seatX,72,47);
+       if(i%2)calendar(k?95:w-99,204,43)
+     }else{
+       const split=k===2?112:w-117,entry=k===2?139:w-202;
+       along(split,69,125,0,205);across(205,entry,entry+63);
+       bed(bedX,102,64,pattern);cupboardAt(k===2?8:w-83,13,75);
+       photoFrame(bedX+4,204,54,44,unit.rail?'铁路工会':'全家福','#756448');
+       const dividerX=k===2?w-113:108;
+       along(dividerX,241,298,210,d);wash(k===2?dividerX+5:0,210,108,d-211);
+       const stove=k===2?9:w-169,table=k===2?31:w-98;
+       kitchen(stove,d-1,159,i%2===0);windowAt(k===2?177:126,d-1,82,pattern);
+       if(i%2){
+         spin(table+33,0,269,13,10,26,12);spin(table+33,26,269,34,34,3,11);solid(table+5,243,56,52)
+       }else slab(table,249,63,43,27,4);
+       for(let u of [table+14,table+50]){plate(u,29,264,8);stool(u,225)}
+       kettle(table+30,29,283);enamel(table+44,29,275);
+       rack(k===2?w-90:8,19,73,58)
+     }
+     const sofa=right?w-48:8,cushion=right?w-53:19;
+     if(i%4!==2){
+       slab(sofa,57,40,90,13,12);block(right?w-18:8,14,56,10,28,92,tone);
+       for(let j=0;j<3;j++)block(cushion,15,58+29*j,34,6,28,tone);
+       const table=right?w-106:74;
+       desk(table,72,31,58);cloth(table,72,25.2,31,57,pattern);enamel(table+13,26,84);plate(table+17,26,114);
+       if(i%3===1)jar(table+16,26,99,6,16)
+     }else{
+       for(let z of [70,126]){
+         slab(sofa,z,39,35,13,4);block(sofa,15,z,39,5,35,tone);block(sofa,20,z+30,39,18,5,tone)
+       }
+       stool(right?w-81:80,94);spin(right?w-81:80,17,94,15,15,2,4)
+     }
+     if(i%3!==1)cloth(w/2-67,48,.18,134,76,(pattern+1)%4);
+     if(k<2&&i%2)rack(k?55:w-140,10,82,58);
+     // 靠墙的工作台随这户人的职业和爱好布置。
+     const center=work+50,sid=key+'Keepsake',on=switches[sid];
+     if([0,4,6,10,11].includes(type)){
+       desk(work,165,100,36);chair(center+24,144,4)
+     }else{
+       slab(work,165,100,35,23,12);
+       for(let j=0;j<3;j++){block(work+2+j*33,3,164,30,18,2,4);block(work+13+j*33,15,163,8,1,1,14)}
+     }
+     if([0,11,4,10].includes(type)){
+       block(work+5,58,193,90,32,11,12);
+       panel(rackArt,center,192.7,86,60,28);
+       for(let y of [57,89])block(work+3,y,191,94,2,13,4)
+     }
+     else if(i%3===0)clock(center,204,81,12);
+     else photoFrame(work+24,204,54,55,unit.rail?'河川东站':unit.short==='三栋'?'工人文化宫':'荷花湾','#6a8982');
+     const x=center,z=172;
+     const toggle=off=>action(x,148,sid,title,off,memory,'屋子又静了下来。');
+     function notebook(){
+       binder(x-14,25,168);
+       for(let j=0;j<6;j++)block(x+8+j*1.7,25,z+1,1,ri(6,12),1,j%2?19:5);
+       spin(x+13,25,z,6,6,6,7)
+     }
+     function stack(u,n){for(let j=0;j<n;j++)block(u+j%2,25+j*2,167,18,2,13,[4,23,8,19,7][(j+i)%5])}
+     switch(type){
+       case 0:
+         stack(x-44,7);stack(x+22,4);notebook();break;
+       case 1:{
+         block(x-30,25,z,60,34,20,1);
+         const tank=art(120,64,()=>{
+           b(0,0,120,64,on?'#558f95':'#24464a');b(0,2,120,2,'#8abebe');
+           for(let q=0;q<50;q++)oval(ri(1,120),ri(55,64),4,3,pick(['#73653c','#ad9643','#61865a']));
+           for(let q of [11,18,91,106])for(let j=0;j<36;j++)b(q+4*sin(j*.24),56-j,2,2,'#789c49');
+           for(let [u,v] of [[72,17],[39,34],[82,44]]){
+             oval(u,v,9,5,'#e66827');poly('#e79038',u-8,v,u-14,v-6,u-14,v+6);dot(u+5,v-1,ink)
+           }
+         },on?7:0);
+         strip(tank,x-28,z-.3,56,27,29);block(x-31,59,z-1,62,3,22,0);
+         jar(x+39,25,z+9,5,7);toggle('关掉鱼缸灯');break
+       }
+       case 2:{
+         block(x-25,25,z,51,26,15,4);const radio=art(102,50,()=>{
+           b(0,0,102,50,'#392c21');b(3,3,96,44,'#ae875b');b(6,6,90,10,on?'#ffe798':'#4b4735');
+           for(let u=9;u<95;u+=4)b(u,7,1,4,'#392c21');
+           for(let u=8;u<68;u+=3)b(u,20,2,22,ink);
+           for(let u of [78,91])oval(u,32,6,6,'#312922')
+         });
+         strip(radio,x-25,z-.3,51,25,25);block(x+22,51,z+10,1,36,1,6);stack(x-46,3);enamel(x+37,25,z);
+         action(x,148,sid,title,'关掉收音机',memory,'旋钮咔哒一声回到原位。');break
+       }
+       case 3:
+         for(let j=-1;j<=1;j++){
+           let u=x+j*32;spin(u,25,z+7,7,11,14,16);
+           for(let q=-2;q<3;q++){const h=ri(7,20);spin(u+q*3,38,z+7+q%2*3,4,1,h,5);
+             if(j!==1)spin(u+q*3,38+h,z+7,3,2,3,i%2?22:9)}
+         }break;
+       case 4:
+         crt(x-3,177,25,on?2:0);block(x-17,25,166,27,1,9,6);
+         for(let j=0;j<4;j++)for(let u=0;u<11;u++)block(x-16+u*2.3,26,167+j*2,1.9,.6,1.5,8);
+         block(x+24,25,171,15,25,22,8);block(x+26,44,170,11,2,1,0);stack(x-41,3);toggle('关闭电脑');break;
+       case 5:
+         block(x-35,25,168,60,2,24,11);kettle(x-21,27,z+9);jar(x+35,25,z+4,8,5);
+         for(let j=0;j<3;j++)enamel(x-4+j*11,27,z+6);break;
+       case 6:{
+         block(x-16,25,z,32,18,15,0);block(x-6,42,z,12,4,9,6);
+         let lens=art(40,40,()=>{for(let j=0;j<5;j++)oval(20,20,20-j*4,20-j*4,['#262823','#999d95','#131819','#34484b','#101714'][j])});
+         strip(lens,x-10,z-2,20,24,20);stack(x+23,4);binder(x-40,25,z);break
+       }
+       case 7:{
+         const board=art(75,82,()=>{
+           b(0,0,75,82,'#dba562');for(let j=0;j<10;j++){b(5,5+j*8,65,1,'#462d1d');if(j<9)b(5+j*8,5,1,73,'#462d1d')}
+           for(let j=0;j<9;j++)oval(5+ri(0,8)*8,5+ri(0,9)*8,4,4,j%2?'#8d2114':'#392017')
+         });flat(board,x-19,165,38,34,25.3);for(let u of [x-32,x+34])spin(u,25,z+5,8,8,7,4);break
+       }
+       case 8:
+         block(x-29,25,168,47,6,29,12);spin(x-11,31,182,13,13,1,0);spin(x-11,32,182,4,4,1,22);
+         block(x+9,31,177,2,4,14,6);block(x+24,25,z,17,32,16,0);
+         for(let j=0;j<12;j++)block(x+25,28+j*2,z-.2,15,.7,1,1);break;
+       case 9:
+         phone(x-9,25,171,19);binder(x+15,25,z);stack(x-40,4);break;
+       case 10:
+         for(let j=0;j<5;j++){let u=x-28+j*12;spin(u,25,z,4,4,3+j%2*3,6);spin(u,28+j%2*3,z,2,2,1,0)}
+         block(x-45,25,166,7,14,18,1);block(x-42,38,175,2,12,2,0);enamel(x+40,25,z);break;
+       case 11:
+         notebook();stack(x-43,3);
+         for(let j=0;j<3;j++)spin(x+27+j*7,25,182,3,3,6,[19,5,7][j]);break;
+       case 12:
+         for(let j=0;j<5;j++)jar(x-38+19*j,25,z+9,ri(6,9),[5,19,7,16,1][j]);break;
+       case 13:
+         for(let j=0;j<7;j++)for(let a=0;a<1+(j*5+i)%4;a++)block(x-41+j*12,25+a*9,z,11,9,11,[19,5,7,9,22][(j+a)%5]);break
+     }
+     if(![1,2,4].includes(type))note(x,148,title,memory,type===8?'music':type===9?'phone':'read');
+   }else if(bride){
+     // 新婚房：南向客厅，饭厅旁是洗手间，后面分出厨房和双人卧室。
+     divider(296,0,5,92);across(92,319,365,296,390);wash(301,0,88,92);
+     across(194,84,136,0,174);across(194,223,274,174,390);divider(171,199,5,171);
+     kitchen(12,369,149,true);box(9,212,37,38,71,8);
+     block(8,41,211,39,2,2,6);block(38,46,211,2,18,1,12);
+     bed(281,270,84,0);cupboardAt(179,336,65);photoFrame(284,368,78,36,'一九九九 · 十月','#893832');
+     windowAt(15,369,101,0);
+     slab(12,34,43,94,14,19);block(10,13,35,14,26,95,19);
+     for(let j=0;j<3;j++){block(23,16,36+30*j,31,5,29,16);block(23,21,42+30*j,6,13,18,j?19:8)}
+     cloth(54,35,.13,112,97,0);desk(90,55,37,60);plate(107,25,84,9);enamel(114,25,98);
+     note(111,70,'拆一颗喜糖','玻璃糖纸里包着一颗奶糖。背面印着两个小小的金色喜字。');
+     slab(139,161,79,30,16,12);
+     block(150,18,165,48,36,24,1);block(152,20,164,44,32,2,0);
+     const tv=printedArt(104,77,()=>{
+       b(0,0,104,77,'#28332e');
+       for(let i=0;i<7;i++)b(i*15,0,15,59,['#cbc4a9','#c7ad42','#84b8c1','#498a67','#854357','#a02f26','#33445a'][i]);
+       label('AV  1',22,67,11,'#91c79f')
+     },7);
+     if(switches.weddingTape){
+       // 和挂钟共用刷新节奏，用小画幅逐格放映婚车进院的老录像。
+       const tape=surface(104,77);let frameNo=0;
+       tv.update=()=>{
+         const n=frameNo++%24;
+         onto(tape,()=>{
+           if(n<5){
+             b(0,0,104,77,'#704336');oval(52,34,27,26,'#9f2a20');label('囍',52,34,34,'#f1d483')
+           }else{
+             b(0,0,104,77,'#bfb797');b(0,48,104,29,'#665952');
+             for(let x=0;x<104;x+=20)for(let y=8;y<48;y+=19)b(x,y,13,12,'#455956');
+             for(let x of [12,86]){b(x,10,7,41,'#823525');oval(x+3,16,8,8,'#c73621')}
+             b(10,4,85,8,'#992319');label('新 婚 快 乐',52,8,8,'#ffda82');
+             const u=n*8-82,v=39+n%2;
+             poly('#e8dec2',u,v+8,u+10,v+7,u+16,v,u+33,v,u+40,v+7,u+49,v+9,u+49,v+17,u,v+17);
+             b(u+16,v+2,17,5,'#394145');b(u+24,v+2,2,5,'#ece5c9');
+             oval(u+41,v+7,5,4,'#be2929');for(let x of [10,39])oval(u+x,v+16,5,5,ink);
+             for(let j=0;j<27;j++)b((j*37+n*2)%104,(j*7+n*5)%67,2,2,j%2?'#e2372c':'#f8dc96')
+           }
+           label('1999 10 01',71,68,9,'#f5e7c9');
+           for(let y=1;y<77;y+=3)b(0,y,104,1,'#0004')
+         });
+         uploadArt(tv.id,tape)
+       }
+     }
+     strip(tv,154,163.5,39,22,27);
+     block(156,55,172,37,5,15,0);block(161,56,171,24,1,1,3);block(188,57,171,2,1,1,22);
+     action(173,151,'weddingTape','播放婚礼录像','退出录像带','白色的小轿车拐进院子，镜头跟着撒了一地的喜糖晃了两下。','录像带慢慢退了出来。');
+     clock(177,193,80,12);calendar(69,193,42);phone(197,18,172,19);
+     spin(315,0,150,15,8,24,4);spin(315,24,150,30,30,3,11);solid(290,125,50,50);
+     for(let x of [303,325]){plate(x,27,150,8);enamel(x,27,162,8)}
+     for(let x of [273,356])stool(x,149,4);
+     slab(364,103,19,29,23,4);jar(373,25,118,6,22);
+     for(let i=0;i<2;i++){
+       const x=118+142*i;block(x,70,131,1,33,1,19);spin(x,60,131,7,5,11,22);spin(x,58,131,5,7,2,10);
+       for(let k=-3;k<=3;k+=2)block(x+k,46,131,1,12,1,19)
+     }
+     const joy=art(50,50,()=>{poly('#af2c20',25,0,50,25,25,50,0,25);label('囍',25,25,26,'#f1cb79')});
+     wall(joy,c+12,1.6,c-12,1.6,33,24);
+   }else if(music){
+     // 琴房与书房连在一起。往右穿过走廊才是卧室和灶间。
+     across(208,208,264);along(179,273,333,213,430);
+     along(277,246,292,213,317);divider(277,317,91,5);wash(282,213,85,104);
+     kitchen(205,429,151,true);
+     bed(17,329,55,1);rack(103,407,70,26);desk(8,224,85,31);binder(30,25,230);chair(47,273,12);
+     windowAt(95,429,72,1);
+     rack(8,177,53,83);rack(281,179,75,74);clock(307,207,91,11);
+     cloth(62,64,.15,147,131,1);
+     box(74,174,116,27,72,15);solid(74,152,116,24);
+     block(72,71,172,120,3,31,12);block(78,35,173,108,33,1,17);
+     for(let u of [77,184]){block(u,0,153,4,29,14,12);block(u-1,27,151,6,6,23,0)}
+     block(76,28,151,111,2,24,4);block(76,29,150,112,1,1,14);
+     for(let i=0;i<35;i++){
+       block(79+i*3,30,150,2.82,1,22,9);
+       if(![2,6].includes(i%7))block(81+i*3,31,159,1.7,1.7,13,15)
+     }
+     block(76,3,169,112,3,5,12);
+     for(let i=0;i<3;i++)block(119+8*i,4,158,4,1,14,14);
+     const score=printedArt(160,75,()=>{
+       b(0,0,160,75,'#e6d9b7');b(78,0,3,75,'#b5a37c');
+       for(let x of [4,85])for(let y of [12,32,52]){
+         for(let j=0;j<5;j++)b(x,y+j*2,70,1,'#4b493c');
+         for(let j=0;j<9;j++){let u=x+4+j*7,v=y+ri(0,5)*2;b(u,v-5,1,7,ink);b(u-2,v,3,2,ink)}
+       }
+       if(switches.phrase){b(142,0,6,26,'#a43525');frame(7,28,58,20,'#994a31',2)}
+     });
+     block(106,38,169,52,2,6,4);strip(score,109,171,46,40,21,.95);
+     slab(105,116,53,18,13,12);block(105,15,116,53,4,18,5);
+     note(130,139,'弹一段练习曲','夹在谱子里的作业条写着，下次课前，把左手单独练熟。','piano',44);
+     for(let j=0;j<5;j++)block(83,74+j,184,21,1,13,[5,7,19,8,3][j]);
+     spin(173,74,187,6,2,16,11);block(173,78,182,1,11,1,9);
+     photoFrame(24,428,43,44,'琴童汇演','#676d61');
+     slab(15,18,68,28,30,12);spin(46,32,30,12,12,1,0);spin(46,33,30,3,3,1,22);
+     block(58,34,29,2,2,12,6);note(45,44,'拿起唱片套','封套上贴着八三年少年宫的借阅签。');
+     box(282,54,65,28,18,5);block(282,17,54,65,20,7,5);desk(276,111,54,30);binder(281,25,117);enamel(315,25,120);
+     calendar(71,207,34)
+   }else if(rail){
+     // 窄长的铁路宿舍。高低铺、铁皮箱、机务段模型和通往里间的过道。
+     across(219,239,295);along(105,265,316,224,387);wash(1,224,104,162);
+     kitchen(163,386,157,false);slab(117,228,73,27,28,4);phone(126,30,237,0);kettle(172,30,238);
+     windowAt(119,386,78,1);
+     solid(9,54,51,107);
+     for(let x of [9,57])for(let z of [54,158])block(x,0,z,3,85,3,1);
+     for(let y of [14,59]){
+       block(9,y,54,51,4,107,3);block(11,y+4,56,47,4,102,23);cloth(12,56,y+8.1,45,75,2);
+       block(14,y+8,134,37,5,19,8);for(let v of [0,10])block(10,y+7+v,157,50,2,2,1)
+     }
+     for(let i=0;i<7;i++)block(57,6+8*i,63,4,2,24,1);
+     for(let z of [63,86])block(58,1,z,3,66,2,1);
+     box(12,178,56,29,28,5);block(11,27,177,58,4,31,1);binder(23,31,185);
+     note(45,176,'翻值乘日志','末页只有一行字。明天退休，把手电筒还给小赵。');
+     slab(90,131,131,78,24,4);
+     const land=art(262,156,()=>{
+       b(0,0,262,156,'#777243');for(let i=0;i<540;i++)oval(ri(0,261),ri(0,155),ri(1,4),ri(1,3),'#434e3566');
+       for(let u of [17,128]){
+         for(let i=2;i<262;i+=5)b(i,u-3,3,15,'#342d26');
+         for(let j of [1,8])b(0,u+j,262,2,'#a9a791')
+       }
+       b(36,56,229,23,'#ad9c75');b(192,46,24,94,'#b49962')
+     });
+     flat(land,90,131,131,78,26.1);
+     for(let j=0;j<13;j++){
+       let x=95+j*9,z=170+sin(j*1.24)*7;spin(x,26,z,3,1,6,4,1,6);spin(x,31,z,5,0,ri(7,16),5,1,7)
+     }
+     for(let j=0;j<4;j++){block(98+j*26,26,182,18,9,10,7);block(97+j*26,35,181,20,2,12,j?12:19)}
+     const train=art(136,23,()=>{
+       for(let j=0;j<3;j++){let x=j*45;b(x,2,43,17,j===2?'#8a3a26':'#235040');b(x,3,42,2,'#bbba9a');b(x,15,42,2,'#eabe78');
+         for(let u=3;u<40;u+=6)b(x+u,7,4,5,'#dec796');
+         for(let u of [9,35])oval(x+u,19,3,3,ink)}
+     });
+     train.shuttle=true;
+     for(let z of [139,144])strip(train,122,z,65,26.4,11,.66);
+     const roof=art(16,4,()=>{b(0,0,16,4,'#464c49');b(0,0,1,4,'#302d26')});
+     roof.shuttle=true;
+     for(let k=0;k<3;k++)flat(roof,122+k*21.5,139,21,5,36.55,.74);
+     block(207,27,150,1,16,1,1);block(205,40,149,5,8,2,0);block(206,43,148,3,3,1,switches.miniLine?10:22,1.7);
+     action(165,125,'miniLine','合上沙盘电闸','断开沙盘电闸','小列车驶过白杨树，开往那座只剩站台的小站。','信号转红，车轮停住。');
+     clock(143,217,77,14);sheet(180,217,47,38,54,'列车时刻',['河川 06:12','临江 07:35','江南 10:10']);
+     photoFrame(42,217,63,40,'河川工务段','#859894');
+     cupboardAt(260,40,63);slab(293,139,28,64,20,4);enamel(307,22,153);bottle(313,22,177,5,1.3)
+   }else{
+     // 裁缝家：从过厅拐进工作间，另一面是卧室。后窗下摆着旧方桌。
+     along(139,64,117,0,187);divider(0,182,139,5);
+     along(236,49,117,0,208);divider(236,203,179,5);
+     along(303,240,290,208,350);wash(308,208,106,141);
+     bed(8,79,63,3);cupboardAt(76,155,58);
+     desk(6,17,76,28);enamel(14,25,29);binder(42,25,27);
+     note(38,51,'翻翻旧账本','改裤脚五角，做棉袄三元，最后一页画着一只小熊。');
+     kitchen(8,349,133,false);windowAt(174,349,106,3);
+     desk(175,236,78,49);stool(159,256);stool(267,252);plate(204,25,256,10);kettle(232,25,265);enamel(229,25,247);
+     box(248,166,51,35,53,12);
+     for(let j=0;j<8;j++){let co=[19,5,13,16,23,11][j%6];block(250,3+j*6,163,46,5,22,co);block(261,4+j*6,162.9,1,3,2,8)}
+     desk(305,135,87,39);stool(349,111);cloth(308,135,25.2,37,37,3);
+     for(let x of [311,379])for(let z of [138,165])block(x,0,z,3,24,3,0);
+     block(326,4,140,36,2,17,1);
+     block(321,26,145,51,2,18,15);block(357,28,148,10,17,11,15);
+     block(323,43,147,44,6,11,15);block(323,35,147,8,8,10,0);
+     block(325,28,150,1,9,1,6);block(325,43,146,34,1,1,14);
+     spin(348,49,151,2,2,6,22);spin(348,55,151,2.6,2.6,1,8);
+     const wheelTex=art(40,40,()=>{oval(20,20,20,20,'#1e1e1d');oval(20,20,16,16,'#625545');for(let j=0;j<7;j++)line(20,20,20+17*sin(j*.9),20+17*cos(j*.9),ink,3)});
+     strip(wheelTex,360,146,18,35,18);
+     block(310,16,135,30,7,16,12);if(switches.threads){
+       block(310,16,119,30,2,18,4);block(310,16,118,30,7,2,11);
+       for(let j=0;j<5;j++)spin(314+5*j,18,127,2,2,6,[22,9,5,14,13][j])
+     }
+     action(320,125,'threads','拉开线轴抽屉','推回线轴抽屉','五色棉线下面压着张量衣单。校服袖子多留两寸。','抽屉合上了。');
+     for(let j=0;j<2;j++){
+       block(313,58+j*14,192,86,2,10,4);
+       for(let i=0;i<11;i++){let x=318+i*7,y=60+j*14;
+         spin(x,y,197,3,3,8,[19,5,11,8,13,22][(i+j*3)%6]);spin(x,y+8,197,3.5,3.5,1,14)}
+     }
+     block(265,81,25,130,2,2,1);
+     laundry(267,26,392,26,81,5);solid(267,12,125,17);
+     calendar(272,202,59);clock(300,202,78,9);
+     slab(158,132,42,25,27,4);phone(167,29,140,19);binder(185,29,142);
+     note(172,119,'拿起红电话','话筒边贴着一张广告纸，背面抄着隔壁布店的新号码。','phone')
+   }
+ }else if(school){
  // 共用地面、天幕、围墙和操场
  schoolGrove.length=schoolLamps.length=0;schoolSeason=skyState.season+'-'+skyState.snow;
  let sky=skyMap();seed=4153;
- for(let i=0;i<16;i++){
-   let a=i*PI/8,k=(i+1)*PI/8;
-   wall(sky,2680*sin(a),2680*cos(a),2680*sin(k),2680*cos(k),-601,8700,i*128,0,128,384)
- }
- skyCap(sky,2680,8099);
+ skyDome(sky,2680);
  const path=art(279,266,()=>{
    b(0,0,279,266,'#827e6e');
    for(let y=0;y<266;y+=38)for(let x=0;x<279;x+=31){
